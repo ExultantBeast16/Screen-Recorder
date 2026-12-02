@@ -1,0 +1,88 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Screen Recorder</string>
+    <string name="channel_name_rec">Grabación activa</string>
+    <string name="channel_name_idle">Screen Recorder</string>
+    <string name="notif_idle_title">Screen Recorder</string>
+    <string name="notif_idle_body">Listo para grabar</string>
+    <string name="notif_record">Grabar</string>
+    <string name="notif_recording">Grabando pantalla…</string>
+    <string name="notif_recording_hint">Usa los controles para pausar o detener</string>
+    <string name="notif_paused">Grabación en pausa</string>
+    <string name="notif_paused_hint">Toca Reanudar para continuar o Detener para guardar</string>
+    <string name="notif_pause">Pausar</string>
+    <string name="notif_resume">Reanudar</string>
+    <string name="notif_stop">Detener</string>
+    <string name="channel_name_saved">Grabaciones guardadas</string>
+    <string name="notif_saved_title">Grabación guardada</string>
+    <string name="notif_saved_ready">Video guardado en Movies</string>
+    <string name="notif_open">Ver</string>
+    <string name="notif_share">Compartir</string>
+
+    <!-- UI General & Navigation -->
+    <string name="title_settings">Configuración</string>
+    <string name="title_compatibility">Compatibilidad</string>
+    <string name="btn_back">Atrás</string>
+    <string name="btn_cancel">Cancelar</string>
+    <string name="btn_close">Cerrar</string>
+    <string name="btn_save">Guardar</string>
+
+    <!-- Main Screen -->
+    <string name="status_ready_title">Listo para grabar</string>
+    <string name="status_ready_sub">Toca el botón principal para iniciar</string>
+    <string name="status_recording_active">Grabando…</string>
+    <string name="status_paused">En Pausa</string>
+    <string name="status_starting">Iniciando...</string>
+    <string name="status_saved_title">Grabación guardada con éxito</string>
+    <string name="btn_start_record">Grabar</string>
+    <string name="btn_pause_record">Pausar Grabación</string>
+    <string name="btn_resume_record">Reanudar Grabación</string>
+    <string name="btn_stop_record">Detener Grabación</string>
+    <string name="card_settings_title">Ajustes de Grabación</string>
+    <string name="card_recent_recordings">Grabaciones Recientes</string>
+    <string name="metrics_panel_title">Métricas de rendimiento en vivo</string>
+    <string name="countdown_cancel">Cancelar Cuenta Atrás</string>
+
+    <!-- Settings Tabs -->
+    <string name="tab_video">Video</string>
+    <string name="tab_audio">Audio</string>
+    <string name="tab_recording">Grabación</string>
+
+    <!-- Video Tab -->
+    <string name="section_video_codec">Codec de video</string>
+    <string name="section_resolution">Resolución</string>
+    <string name="section_fps">Fotogramas por segundo (FPS)</string>
+    <string name="section_bitrate">Bitrate de video</string>
+    <string name="section_advanced">Avanzado</string>
+    <string name="section_bitrate_mode">Modo de bitrate</string>
+    <string name="section_iframe">Intervalo I-Frame</string>
+    <string name="toggle_variable_fps">Frame rate variable (pantalla estática)</string>
+
+    <!-- Audio Tab -->
+    <string name="section_audio_source">Fuente de audio</string>
+    <string name="section_audio_codec">Codec de audio</string>
+    <string name="section_audio_bitrate">Bitrate de audio</string>
+    <string name="section_sample_rate">Sample rate</string>
+    <string name="section_channels">Canales</string>
+
+    <!-- Recording Tab -->
+    <string name="section_output_format">Formato de salida</string>
+    <string name="label_output_dir">Carpeta de salida</string>
+    <string name="label_filename_template">Nombre base del archivo</string>
+    <string name="section_countdown">Cuenta atrás antes de grabar</string>
+    <string name="section_max_duration">Duración máxima</string>
+    <string name="section_max_size">Tamaño máximo del archivo</string>
+    <string name="toggle_stop_screen_off">Detener al apagar pantalla</string>
+    <string name="toggle_stop_low_battery">Detener con batería baja</string>
+    <string name="section_battery_threshold">Umbral de batería baja</string>
+    <string name="toggle_show_metrics">Panel de métricas en vivo (desarrollador)</string>
+
+    <!-- Compatibility Screen -->
+    <string name="compat_hardware_title">Hardware &amp; Procesador</string>
+    <string name="compat_last_report_title">Último Reporte de Selección (CodecCompat Probe)</string>
+    <string name="compat_hw_encoders">Encoders por Hardware</string>
+    <string name="compat_sw_encoders">Encoders por Software</string>
+    <string name="compat_no_report_msg">Aún no se ha registrado ninguna prueba de grabación en este dispositivo.</string>
+    <string name="compat_no_report_sub">Al pulsar \'Grabar\', CodecCompat evaluará en vivo los codificadores de tu teléfono y registrará la selección técnica aquí.</string>
+    <string name="compat_btn_update">Actualizar estado</string>
+</resources>

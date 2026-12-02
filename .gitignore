@@ -1,0 +1,32 @@
+# Gradle build outputs & caches
+.gradle/
+build/
+app/build/
+**/build/
+
+# Local configuration files
+local.properties
+.navigation/
+
+# IDE files
+*.iml
+.idea/caches/
+.idea/libraries/
+.idea/modules.xml
+.idea/workspace.xml
+.idea/shelf/
+.idea/navEditor.xml
+.idea/assetStudio.xml
+.idea/deploymentTargetSelector.xml
+
+# Keystores & signing secrets
+*.jks
+*.keystore
+*.pepk
+
+# OS temporary files
+.DS_Store
+Thumbs.db
+
+# Agent artifacts
+.artifacts/
