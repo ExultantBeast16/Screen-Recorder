@@ -1,4 +1,4 @@
-package com.exul.screenrecorder.ui.v2.screens
+package com.exul.screenrecorder.ui.v3.screens
 
 import android.net.Uri
 import android.provider.Settings
@@ -69,20 +69,21 @@ import com.exul.screenrecorder.data.RecordingConfig
 import com.exul.screenrecorder.data.RecordingItem
 import com.exul.screenrecorder.data.VIDEO_BITRATE_OPTIONS
 import com.exul.screenrecorder.recording.ScreenRecorder
-import com.exul.screenrecorder.ui.v2.components.GlassCard
-import com.exul.screenrecorder.ui.v2.components.HeroRecordingGauge
-import com.exul.screenrecorder.ui.v2.components.LiveMetricsHud
-import com.exul.screenrecorder.ui.v2.theme.CyberPalette
+import com.exul.screenrecorder.ui.v3.components.HorizonGlassCard
+import com.exul.screenrecorder.ui.v3.components.HorizonMetricsHud
+import com.exul.screenrecorder.ui.v3.components.HorizonStudioGauge
+import com.exul.screenrecorder.ui.v3.theme.HorizonPalette
 import java.io.File
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 
 /**
- * Pantalla Principal "Studio 2026" para la grabación de pantalla.
+ * Pantalla Principal "Horizon Studio 2026".
+ * Diseñada para el flujo completo de grabación: Estado, Medidor Orbital, Cockpit de configuración y Galería.
  */
 @Composable
-fun StudioScreen(
+fun HorizonStudioScreen(
     config: RecordingConfig,
     recordingState: () -> ScreenRecorder.State,
     countdown: Int,
@@ -114,9 +115,9 @@ fun StudioScreen(
             verticalArrangement = Arrangement.spacedBy(20.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            // ── Banners de Estado Dinámico (Guardando, Error, Éxito) ───────
+            // ── Banners Dinámicos de Estado ────────────────────────────────
             item {
-                StatusBanner(
+                HorizonStatusBanner(
                     recordingState = currentState,
                     onOpenRecording = { path ->
                         val matched = recentRecordings.firstOrNull {
@@ -145,9 +146,9 @@ fun StudioScreen(
                 )
             }
 
-            // ── Hero Gauge Principal de Grabación ─────────────────────────
+            // ── Medidor Orbital Principal "Hero Gauge" ─────────────────────
             item {
-                HeroRecordingGauge(
+                HorizonStudioGauge(
                     recordingState = currentState,
                     countdown = countdown,
                     enabled = !isSaving,
@@ -157,21 +158,21 @@ fun StudioScreen(
                 )
             }
 
-            // ── Controles de Acción (Pausar / Reanudar / Cancelar) ────────
+            // ── Barra de Acciones de Grabación (Pausar / Reanudar / Finalizar) ─
             if (isRecording) {
                 item {
                     Row(
-                        horizontalArrangement = Arrangement.spacedBy(12.dp),
+                        horizontalArrangement = Arrangement.spacedBy(14.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         ElevatedButton(
                             onClick = if (isPaused) onResumeRecording else onPauseRecording,
                             shape = CircleShape,
                             colors = ButtonDefaults.elevatedButtonColors(
-                                containerColor = if (isPaused) CyberPalette.DarkAmberContainer else MaterialTheme.colorScheme.secondaryContainer,
-                                contentColor = if (isPaused) CyberPalette.OnAmberContainer else MaterialTheme.colorScheme.onSecondaryContainer,
+                                containerColor = if (isPaused) HorizonPalette.DarkAmberContainer else MaterialTheme.colorScheme.secondaryContainer,
+                                contentColor = if (isPaused) HorizonPalette.OnAmberContainer else MaterialTheme.colorScheme.onSecondaryContainer,
                             ),
-                            contentPadding = PaddingValues(horizontal = 24.dp, vertical = 12.dp),
+                            contentPadding = PaddingValues(horizontal = 26.dp, vertical = 14.dp),
                         ) {
                             Icon(
                                 imageVector = if (isPaused) Icons.Default.PlayArrow else Icons.Default.Pause,
@@ -192,7 +193,7 @@ fun StudioScreen(
                                 containerColor = MaterialTheme.colorScheme.errorContainer,
                                 contentColor = MaterialTheme.colorScheme.onErrorContainer,
                             ),
-                            contentPadding = PaddingValues(horizontal = 24.dp, vertical = 12.dp),
+                            contentPadding = PaddingValues(horizontal = 26.dp, vertical = 14.dp),
                         ) {
                             Icon(Icons.Default.Stop, contentDescription = null, modifier = Modifier.size(20.dp))
                             Spacer(Modifier.width(8.dp))
@@ -202,24 +203,24 @@ fun StudioScreen(
                 }
             }
 
-            // ── Panel Telemetría en Vivo (Configurable) ────────────────────
+            // ── Panel Telemetría en Vivo (HUD) ─────────────────────────────
             if (config.showMetricsPanel && currentState is ScreenRecorder.State.Recording) {
                 item {
-                    LiveMetricsHud(metrics = currentState.metrics)
+                    HorizonMetricsHud(metrics = currentState.metrics)
                 }
             }
 
-            // ── Cockpit Resumen de Opciones de Grabación ─────────────────
+            // ── Cockpit Resumen de Configuración Activa ────────────────────
             if (!isActive) {
                 item {
-                    ConfigSummaryCockpit(
+                    HorizonCockpitSummary(
                         config = config,
                         onClick = onOpenSettings,
                     )
                 }
             }
 
-            // ── Galería de Grabaciones Recientes ─────────────────────────
+            // ── Galería de Grabaciones Recientes ───────────────────────────
             if (!isActive && recentRecordings.isNotEmpty()) {
                 item {
                     Row(
@@ -253,7 +254,7 @@ fun StudioScreen(
                 }
 
                 items(recentRecordings, key = { it.id }) { item ->
-                    RecentRecordingCard(
+                    HorizonRecordingCard(
                         item = item,
                         onOpen = { onOpenRecording(item) },
                         onShare = { onShareRecording(item) }
@@ -261,10 +262,10 @@ fun StudioScreen(
                 }
             }
 
-            item { Spacer(Modifier.height(32.dp)) }
+            item { Spacer(Modifier.height(36.dp)) }
         }
 
-        // ── Telón Inmersivo de Cuenta Atrás (In-App Fallback) ──────────
+        // ── Cortina de Cuenta Atrás In-App (Fallback cuando no hay overlay) ──
         AnimatedVisibility(
             visible = isCountdown && !hasOverlay,
             enter = fadeIn(tween(250)),
@@ -273,7 +274,7 @@ fun StudioScreen(
         ) {
             Surface(
                 modifier = Modifier.fillMaxSize(),
-                color = MaterialTheme.colorScheme.scrim.copy(alpha = 0.85f),
+                color = MaterialTheme.colorScheme.scrim.copy(alpha = 0.88f),
             ) {
                 Box(
                     modifier = Modifier.fillMaxSize(),
@@ -292,9 +293,9 @@ fun StudioScreen(
                                 fontWeight = FontWeight.Black,
                                 color = Color.White,
                                 shadow = Shadow(
-                                    color = CyberPalette.NeonRed,
+                                    color = HorizonPalette.PlasmaRed,
                                     offset = Offset.Zero,
-                                    blurRadius = 40f,
+                                    blurRadius = 45f,
                                 ),
                             ),
                             modifier = Modifier.scale(scale),
@@ -320,16 +321,16 @@ fun StudioScreen(
 }
 
 @Composable
-private fun StatusBanner(
+private fun HorizonStatusBanner(
     recordingState: ScreenRecorder.State,
     onOpenRecording: (String) -> Unit,
     onShareRecording: (String) -> Unit,
 ) {
     when (recordingState) {
         is ScreenRecorder.State.Saved -> {
-            GlassCard(
+            HorizonGlassCard(
                 modifier = Modifier.fillMaxWidth(),
-                glowColor = CyberPalette.EmeraldGreen,
+                glowColor = HorizonPalette.EmeraldPulse,
             ) {
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
@@ -337,14 +338,14 @@ private fun StatusBanner(
                 ) {
                     Surface(
                         shape = CircleShape,
-                        color = CyberPalette.DarkEmeraldContainer,
-                        modifier = Modifier.size(40.dp)
+                        color = HorizonPalette.DarkEmeraldContainer,
+                        modifier = Modifier.size(42.dp)
                     ) {
                         Box(contentAlignment = Alignment.Center) {
                             Icon(
                                 Icons.Default.CheckCircle,
                                 contentDescription = null,
-                                tint = CyberPalette.EmeraldGreen,
+                                tint = HorizonPalette.EmeraldPulse,
                                 modifier = Modifier.size(24.dp)
                             )
                         }
@@ -354,7 +355,7 @@ private fun StatusBanner(
                             text = "¡Grabación Guardada!",
                             style = MaterialTheme.typography.titleSmall,
                             fontWeight = FontWeight.Bold,
-                            color = CyberPalette.EmeraldGreen,
+                            color = HorizonPalette.EmeraldPulse,
                         )
                         recordingState.notice?.let { notice ->
                             Text(
@@ -375,17 +376,17 @@ private fun StatusBanner(
                     }
                     Row {
                         IconButton(onClick = { onShareRecording(recordingState.path) }) {
-                            Icon(Icons.Default.Share, contentDescription = "Compartir", tint = CyberPalette.EmeraldGreen)
+                            Icon(Icons.Default.Share, contentDescription = "Compartir", tint = HorizonPalette.EmeraldPulse)
                         }
                         IconButton(onClick = { onOpenRecording(recordingState.path) }) {
-                            Icon(Icons.Default.PlayArrow, contentDescription = "Reproducir", tint = CyberPalette.EmeraldGreen)
+                            Icon(Icons.Default.PlayArrow, contentDescription = "Reproducir", tint = HorizonPalette.EmeraldPulse)
                         }
                     }
                 }
             }
         }
         is ScreenRecorder.State.Saving -> {
-            GlassCard(modifier = Modifier.fillMaxWidth()) {
+            HorizonGlassCard(modifier = Modifier.fillMaxWidth()) {
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(14.dp),
@@ -396,12 +397,12 @@ private fun StatusBanner(
                     )
                     Column {
                         Text(
-                            text = "Guardando video en almacenamiento...",
+                            text = "Escribiendo archivo de video...",
                             style = MaterialTheme.typography.titleSmall,
                             fontWeight = FontWeight.Bold,
                         )
                         Text(
-                            text = "Procesando pistas de audio y cerrando archivo",
+                            text = "Guardando pistas multimedia y cerrando archivo",
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
@@ -410,7 +411,7 @@ private fun StatusBanner(
             }
         }
         is ScreenRecorder.State.Error -> {
-            GlassCard(
+            HorizonGlassCard(
                 modifier = Modifier.fillMaxWidth(),
                 glowColor = MaterialTheme.colorScheme.error,
             ) {
@@ -426,7 +427,7 @@ private fun StatusBanner(
                     )
                     Column(Modifier.weight(1f)) {
                         Text(
-                            text = "Error en la grabación",
+                            text = "Error en la Captura",
                             style = MaterialTheme.typography.titleSmall,
                             fontWeight = FontWeight.Bold,
                             color = MaterialTheme.colorScheme.error,
@@ -446,17 +447,17 @@ private fun StatusBanner(
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun ConfigSummaryCockpit(
+private fun HorizonCockpitSummary(
     config: RecordingConfig,
     onClick: () -> Unit,
 ) {
     val bitrateLabel = when {
-        config.videoBitrateKbps <= 0 -> "Auto Bitrate"
+        config.videoBitrateKbps <= 0 -> "Bitrate Automático"
         else -> VIDEO_BITRATE_OPTIONS.firstOrNull { it.first == config.videoBitrateKbps }?.second
             ?: "${config.videoBitrateKbps / 1_000} Mbps"
     }
 
-    GlassCard(
+    HorizonGlassCard(
         modifier = Modifier.fillMaxWidth(),
         onClick = onClick,
     ) {
@@ -477,14 +478,14 @@ private fun ConfigSummaryCockpit(
                         modifier = Modifier.size(20.dp),
                     )
                     Text(
-                        text = "Ajustes del Estudio",
+                        text = "Cockpit del Estudio",
                         style = MaterialTheme.typography.titleSmall,
                         fontWeight = FontWeight.Bold,
                     )
                 }
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(
-                        text = "Personalizar",
+                        text = "Configurar",
                         style = MaterialTheme.typography.labelMedium,
                         color = MaterialTheme.colorScheme.primary,
                         fontWeight = FontWeight.Bold,
@@ -498,15 +499,15 @@ private fun ConfigSummaryCockpit(
                 }
             }
 
-            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
+            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f))
 
             FlowRow(
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                SummaryBadge(config.resolution.label, Icons.Default.AspectRatio)
-                SummaryBadge("${config.fps} FPS", Icons.Default.ShutterSpeed)
-                SummaryBadge(config.videoCodec.label, Icons.Default.Movie)
+                CockpitBadge(config.resolution.label, Icons.Default.AspectRatio)
+                CockpitBadge("${config.fps} FPS", Icons.Default.ShutterSpeed)
+                CockpitBadge(config.videoCodec.label, Icons.Default.Movie)
             }
 
             Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
@@ -526,7 +527,7 @@ private fun ConfigSummaryCockpit(
 }
 
 @Composable
-private fun SummaryBadge(label: String, icon: androidx.compose.ui.graphics.vector.ImageVector) {
+private fun CockpitBadge(label: String, icon: androidx.compose.ui.graphics.vector.ImageVector) {
     Surface(
         shape = CircleShape,
         color = MaterialTheme.colorScheme.surfaceVariant,
@@ -543,12 +544,12 @@ private fun SummaryBadge(label: String, icon: androidx.compose.ui.graphics.vecto
 }
 
 @Composable
-private fun RecentRecordingCard(
+private fun HorizonRecordingCard(
     item: RecordingItem,
     onOpen: () -> Unit,
     onShare: () -> Unit,
 ) {
-    GlassCard(
+    HorizonGlassCard(
         modifier = Modifier.fillMaxWidth(),
         onClick = onOpen,
     ) {
@@ -559,7 +560,7 @@ private fun RecentRecordingCard(
             Surface(
                 shape = CircleShape,
                 color = MaterialTheme.colorScheme.primaryContainer,
-                modifier = Modifier.size(42.dp)
+                modifier = Modifier.size(44.dp)
             ) {
                 Box(contentAlignment = Alignment.Center) {
                     Icon(

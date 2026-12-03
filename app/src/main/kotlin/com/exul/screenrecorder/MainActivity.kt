@@ -21,7 +21,7 @@ import com.exul.screenrecorder.data.AudioSourceOption
 import com.exul.screenrecorder.recording.ScreenRecorder
 import com.exul.screenrecorder.service.PermissionCoordinator
 import com.exul.screenrecorder.service.RecordingService
-import com.exul.screenrecorder.ui.v2.NewAppLayout
+import com.exul.screenrecorder.ui.v3.HorizonAppLayout
 
 class MainActivity : ComponentActivity() {
 
@@ -106,7 +106,7 @@ class MainActivity : ComponentActivity() {
                 vm.navigateBack()
             }
 
-            NewAppLayout(
+            HorizonAppLayout(
                 config = config,
                 recordingState = { recordingState },
                 countdown = countdown,

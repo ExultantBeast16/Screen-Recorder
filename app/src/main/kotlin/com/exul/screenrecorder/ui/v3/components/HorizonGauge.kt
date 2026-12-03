@@ -1,4 +1,4 @@
-package com.exul.screenrecorder.ui.v2.components
+package com.exul.screenrecorder.ui.v3.components
 
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.FastOutSlowInEasing
@@ -20,7 +20,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
@@ -40,59 +39,63 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.exul.screenrecorder.recording.ScreenRecorder
-import com.exul.screenrecorder.ui.v2.theme.CyberPalette
+import com.exul.screenrecorder.ui.v3.theme.HorizonPalette
 
 /**
- * Medidor y Botón Principal "Hero 2026" para la grabación de pantalla.
- * Incluye anillos concéntricos con pulso neón animado, cronómetro de alta resolución y controles reactivos.
+ * Medidor Orbital de Grabación "Horizon Gauge 2026".
+ * Dispone de anillos concéntricos con física de pulso neón, display cronómetro digital de alta precisión y controles hápticos.
  */
 @Composable
-fun HeroRecordingGauge(
+fun HorizonStudioGauge(
     recordingState: ScreenRecorder.State,
     countdown: Int,
     enabled: Boolean = true,
     onStartRecording: () -> Unit,
     onStopRecording: () -> Unit,
     onCancelCountdown: () -> Unit,
+    modifier: Modifier = Modifier,
 ) {
     val isRecording = recordingState is ScreenRecorder.State.Recording
     val isPaused = (recordingState as? ScreenRecorder.State.Recording)?.paused == true
     val isSaving = recordingState is ScreenRecorder.State.Saving
     val isCountdown = countdown > 0
 
-    // Animaciones de pulso neón
-    val transition = rememberInfiniteTransition(label = "hero_pulse")
-    val pulseScale1 by transition.animateFloat(
+    // Animación de halo neón orbital
+    val transition = rememberInfiniteTransition(label = "horizon_gauge_pulse")
+    val auraScale by transition.animateFloat(
         initialValue = 1f,
-        targetValue = if (isRecording && !isPaused) 1.25f else 1f,
+        targetValue = if (isRecording && !isPaused) 1.28f else 1f,
         animationSpec = infiniteRepeatable(
-            animation = tween(1400, easing = FastOutSlowInEasing),
+            animation = tween(1300, easing = FastOutSlowInEasing),
             repeatMode = RepeatMode.Reverse
         ),
-        label = "scale1"
+        label = "auraScale"
     )
-    val pulseAlpha1 by transition.animateFloat(
-        initialValue = 0.5f,
-        targetValue = if (isRecording && !isPaused) 0.05f else 0.5f,
+    val auraAlpha by transition.animateFloat(
+        initialValue = 0.55f,
+        targetValue = if (isRecording && !isPaused) 0.08f else 0.55f,
         animationSpec = infiniteRepeatable(
-            animation = tween(1400, easing = FastOutSlowInEasing),
+            animation = tween(1300, easing = FastOutSlowInEasing),
             repeatMode = RepeatMode.Reverse
         ),
-        label = "alpha1"
+        label = "auraAlpha"
     )
 
     Column(
+        modifier = modifier,
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
-        // Cronómetro y pill meter
+        // Display digital de tiempo y píldora de telemetría rápida
         AnimatedContent(
             targetState = recordingState,
-            transitionSpec = { fadeIn(tween(250)) togetherWith fadeOut(tween(200)) },
-            label = "gauge_time",
+            transitionSpec = { fadeIn(tween(220)) togetherWith fadeOut(tween(180)) },
+            label = "horizon_time_display",
         ) { state ->
             when (state) {
                 is ScreenRecorder.State.Recording -> {
@@ -101,31 +104,35 @@ fun HeroRecordingGauge(
                         verticalArrangement = Arrangement.spacedBy(6.dp),
                     ) {
                         Text(
-                            text = formatElapsed(state.elapsedMs),
-                            style = MaterialTheme.typography.displayMedium,
-                            fontWeight = FontWeight.Black,
-                            color = if (state.paused) CyberPalette.AmberSpark else MaterialTheme.colorScheme.primary,
+                            text = formatDurationMs(state.elapsedMs),
+                            style = MaterialTheme.typography.displayLarge.copy(
+                                fontSize = 48.sp,
+                                fontFamily = FontFamily.Monospace,
+                                fontWeight = FontWeight.Black,
+                            ),
+                            color = if (state.paused) HorizonPalette.SolarAmber else MaterialTheme.colorScheme.primary,
                         )
                         Surface(
                             shape = CircleShape,
-                            color = if (state.paused) CyberPalette.DarkAmberContainer else MaterialTheme.colorScheme.primaryContainer,
+                            color = if (state.paused) HorizonPalette.DarkAmberContainer else MaterialTheme.colorScheme.primaryContainer,
+                            tonalElevation = 4.dp,
                         ) {
                             Row(
-                                modifier = Modifier.padding(horizontal = 14.dp, vertical = 6.dp),
+                                modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp),
                                 verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                                horizontalArrangement = Arrangement.spacedBy(8.dp),
                             ) {
                                 Icon(
                                     imageVector = if (state.paused) Icons.Default.Pause else Icons.Default.Videocam,
                                     contentDescription = null,
                                     modifier = Modifier.size(16.dp),
-                                    tint = if (state.paused) CyberPalette.OnAmberContainer else MaterialTheme.colorScheme.onPrimaryContainer,
+                                    tint = if (state.paused) HorizonPalette.OnAmberContainer else MaterialTheme.colorScheme.onPrimaryContainer,
                                 )
                                 Text(
-                                    text = if (state.paused) "Grabación en Pausa" else "${formatSize(state.sizeBytes)}  •  ${state.bitrateKbps} kbps",
+                                    text = if (state.paused) "Grabación en Pausa" else "${formatBytes(state.sizeBytes)}  •  ${state.bitrateKbps} kbps",
                                     style = MaterialTheme.typography.labelMedium,
                                     fontWeight = FontWeight.Bold,
-                                    color = if (state.paused) CyberPalette.OnAmberContainer else MaterialTheme.colorScheme.onPrimaryContainer,
+                                    color = if (state.paused) HorizonPalette.OnAmberContainer else MaterialTheme.colorScheme.onPrimaryContainer,
                                 )
                             }
                         }
@@ -134,13 +141,13 @@ fun HeroRecordingGauge(
                 is ScreenRecorder.State.Saving -> {
                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
                         Text(
-                            text = "Guardando...",
+                            text = "Guardando Video...",
                             style = MaterialTheme.typography.headlineMedium,
                             fontWeight = FontWeight.Bold,
                             color = MaterialTheme.colorScheme.secondary,
                         )
                         Text(
-                            text = "Finalizando contenedor de video",
+                            text = "Escribiendo contenedores MP4/WEBM en disco",
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
@@ -149,13 +156,13 @@ fun HeroRecordingGauge(
                 else -> {
                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
                         Text(
-                            text = if (isCountdown) "Preparando..." else "Listo",
+                            text = if (isCountdown) "Iniciando Estudio..." else "Estudio Listo",
                             style = MaterialTheme.typography.headlineLarge,
                             fontWeight = FontWeight.ExtraBold,
                             color = MaterialTheme.colorScheme.onSurface,
                         )
                         Text(
-                            text = if (isCountdown) "Cuenta atrás activa" else "Toca para iniciar la grabación",
+                            text = if (isCountdown) "Cuenta atrás activa" else "Toca la esfera para iniciar la captura de pantalla",
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
@@ -166,35 +173,35 @@ fun HeroRecordingGauge(
 
         Spacer(Modifier.height(8.dp))
 
-        // Hero Button con Anillos Neón Concéntricos
+        // Esfera Botón Orbital Principal
         Box(
             contentAlignment = Alignment.Center,
-            modifier = Modifier.size(160.dp)
+            modifier = Modifier.size(170.dp)
         ) {
-            // Anillo 1 Aura Exterior
+            // Anillo Exterior Pulsante
             if (isRecording && !isPaused) {
                 Box(
                     modifier = Modifier
                         .fillMaxSize()
-                        .scale(pulseScale1)
+                        .scale(auraScale)
                         .clip(CircleShape)
-                        .background(CyberPalette.NeonRedGlow.copy(alpha = pulseAlpha1))
+                        .background(HorizonPalette.PlasmaRedGlow.copy(alpha = auraAlpha))
                 )
             }
 
-            // Anillo 2 Borde Ligeramente Más Amplio
+            // Anillo Intermedio Estructurado
             Surface(
-                modifier = Modifier.size(136.dp),
+                modifier = Modifier.size(142.dp),
                 shape = CircleShape,
                 color = when {
-                    isRecording -> MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.5f)
-                    isCountdown -> MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.5f)
+                    isRecording -> MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.55f)
+                    isCountdown -> MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.55f)
                     else -> MaterialTheme.colorScheme.surfaceContainerHighest
                 },
-                tonalElevation = 2.dp,
+                tonalElevation = 4.dp,
             ) { }
 
-            // Botón Central Táctil 2026
+            // Esfera de Activación Central (118.dp)
             Surface(
                 onClick = {
                     when {
@@ -205,16 +212,16 @@ fun HeroRecordingGauge(
                     }
                 },
                 enabled = enabled && !isSaving,
-                modifier = Modifier.size(112.dp),
+                modifier = Modifier.size(118.dp),
                 shape = CircleShape,
                 color = when {
                     isSaving -> MaterialTheme.colorScheme.surfaceVariant
-                    isRecording -> CyberPalette.NeonRed
+                    isRecording -> HorizonPalette.PlasmaRed
                     isCountdown -> MaterialTheme.colorScheme.secondaryContainer
                     else -> MaterialTheme.colorScheme.primary
                 },
-                tonalElevation = 10.dp,
-                shadowElevation = 16.dp,
+                tonalElevation = 12.dp,
+                shadowElevation = 18.dp,
             ) {
                 Box(
                     contentAlignment = Alignment.Center,
@@ -222,7 +229,7 @@ fun HeroRecordingGauge(
                 ) {
                     if (isSaving) {
                         CircularProgressIndicator(
-                            modifier = Modifier.size(44.dp),
+                            modifier = Modifier.size(46.dp),
                             color = MaterialTheme.colorScheme.secondary,
                             strokeWidth = 4.dp
                         )
@@ -238,7 +245,7 @@ fun HeroRecordingGauge(
                                 isRecording -> "Detener"
                                 else -> "Grabar"
                             },
-                            modifier = Modifier.size(54.dp),
+                            modifier = Modifier.size(56.dp),
                             tint = when {
                                 isRecording -> Color.White
                                 isCountdown -> MaterialTheme.colorScheme.onSecondaryContainer
@@ -252,15 +259,15 @@ fun HeroRecordingGauge(
     }
 }
 
-private fun formatElapsed(ms: Long): String {
-    val s = ms / 1000
-    val h = s / 3600
-    val m = (s % 3600) / 60
-    val sec = s % 60
-    return if (h > 0) "%02d:%02d:%02d".format(h, m, sec) else "%02d:%02d".format(m, sec)
+private fun formatDurationMs(ms: Long): String {
+    val secTotal = ms / 1000
+    val h = secTotal / 3600
+    val m = (secTotal % 3600) / 60
+    val s = secTotal % 60
+    return if (h > 0) "%02d:%02d:%02d".format(h, m, s) else "%02d:%02d".format(m, s)
 }
 
-private fun formatSize(bytes: Long) = when {
+private fun formatBytes(bytes: Long) = when {
     bytes < 1_024 -> "$bytes B"
     bytes < 1_024 * 1_024 -> "%.1f KB".format(bytes / 1024f)
     else -> "%.1f MB".format(bytes / (1024f * 1024f))
