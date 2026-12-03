@@ -2,6 +2,7 @@ package com.exul.screenrecorder.ui.v3.components
 
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
@@ -10,6 +11,7 @@ import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -37,8 +39,15 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.draw.scale
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
@@ -52,7 +61,7 @@ import com.exul.screenrecorder.ui.v3.theme.LocalHorizonPerformance
 
 /**
  * Medidor Orbital de Grabación "Horizon Gauge 2026".
- * Dispone de anillos concéntricos con física de pulso neón, display cronómetro digital de alta precisión y controles hápticos.
+ * Dispone de trazado Canvas estables (`drawWithCache`), rotación 3D `graphicsLayer` y respuesta de rendimiento adaptativa.
  */
 @Composable
 fun HorizonStudioGauge(
@@ -72,26 +81,29 @@ fun HorizonStudioGauge(
     val isSaving = recordingState is ScreenRecorder.State.Saving
     val isCountdown = countdown > 0
 
-    // Animación de halo neón orbital (omitida automáticamente en modo de bajo rendimiento / ahorro de batería)
-    val transition = rememberInfiniteTransition(label = "horizon_gauge_pulse")
+    // Animación de rotación orbital trazada en Canvas
+    val transition = rememberInfiniteTransition(label = "horizon_gauge_anim")
+    val rotationAngle by transition.animateFloat(
+        initialValue = 0f,
+        targetValue = 360f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(8000, easing = LinearEasing),
+            repeatMode = RepeatMode.Restart
+        ),
+        label = "rotationAngle"
+    )
+
     val auraScale by transition.animateFloat(
         initialValue = 1f,
-        targetValue = if (isRecording && !isPaused && !disableHeavy) 1.28f else 1f,
+        targetValue = if (isRecording && !isPaused && !disableHeavy) 1.25f else 1f,
         animationSpec = infiniteRepeatable(
             animation = tween(1300, easing = FastOutSlowInEasing),
             repeatMode = RepeatMode.Reverse
         ),
         label = "auraScale"
     )
-    val auraAlpha by transition.animateFloat(
-        initialValue = 0.55f,
-        targetValue = if (isRecording && !isPaused && !disableHeavy) 0.08f else 0.55f,
-        animationSpec = infiniteRepeatable(
-            animation = tween(1300, easing = FastOutSlowInEasing),
-            repeatMode = RepeatMode.Reverse
-        ),
-        label = "auraAlpha"
-    )
+
+    val density = LocalDensity.current
 
     Column(
         modifier = modifier,
@@ -180,23 +192,56 @@ fun HorizonStudioGauge(
 
         Spacer(Modifier.height(8.dp))
 
-        // Esfera Botón Orbital Principal
+        // Esfera Botón Orbital Principal con Parallax 3D y Canvas
         Box(
             contentAlignment = Alignment.Center,
-            modifier = Modifier.size(170.dp)
+            modifier = Modifier
+                .size(175.dp)
+                .graphicsLayer {
+                    if (!disableHeavy) {
+                        cameraDistance = 16f * density.density
+                        rotationX = if (isRecording && !isPaused) 6f else 0f
+                    }
+                }
         ) {
-            // Anillo Exterior Pulsante
-            if (isRecording && !isPaused && !disableHeavy) {
-                Box(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .scale(auraScale)
-                        .clip(CircleShape)
-                        .background(HorizonPalette.PlasmaRedGlow.copy(alpha = auraAlpha))
-                )
-            }
+            // Anillo Exterior Canvas Optimizado con drawWithCache
+            val activeColor = if (isRecording) HorizonPalette.PlasmaRed else HorizonPalette.QuantumCyan
+            Canvas(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .drawWithCache {
+                        val strokeWidth = 3.dp.toPx()
+                        val diameter = size.minDimension - strokeWidth
+                        val topLeft = Offset(strokeWidth / 2f, strokeWidth / 2f)
+                        val arcSize = Size(diameter, diameter)
 
-            // Anillo Intermedio Estructurado
+                        onDrawWithContent {
+                            drawContent()
+                            if (!disableHeavy && (isRecording || isCountdown)) {
+                                drawArc(
+                                    color = activeColor,
+                                    startAngle = rotationAngle,
+                                    sweepAngle = 100f,
+                                    useCenter = false,
+                                    topLeft = topLeft,
+                                    size = arcSize,
+                                    style = Stroke(width = strokeWidth, cap = StrokeCap.Round)
+                                )
+                                drawArc(
+                                    color = activeColor.copy(alpha = 0.5f),
+                                    startAngle = rotationAngle + 180f,
+                                    sweepAngle = 60f,
+                                    useCenter = false,
+                                    topLeft = topLeft,
+                                    size = arcSize,
+                                    style = Stroke(width = strokeWidth, cap = StrokeCap.Round)
+                                )
+                            }
+                        }
+                    }
+            ) {}
+
+            // Anillo Intermedio
             Surface(
                 modifier = Modifier.size(142.dp),
                 shape = CircleShape,
@@ -208,7 +253,7 @@ fun HorizonStudioGauge(
                 tonalElevation = 4.dp,
             ) { }
 
-            // Esfera de Activación Central (118.dp)
+            // Esfera Central (118.dp)
             Surface(
                 onClick = {
                     when {
@@ -219,7 +264,9 @@ fun HorizonStudioGauge(
                     }
                 },
                 enabled = enabled && !isSaving,
-                modifier = Modifier.size(118.dp),
+                modifier = Modifier
+                    .size(118.dp)
+                    .scale(if (isRecording && !isPaused && !disableHeavy) auraScale else 1f),
                 shape = CircleShape,
                 color = when {
                     isSaving -> MaterialTheme.colorScheme.surfaceVariant
