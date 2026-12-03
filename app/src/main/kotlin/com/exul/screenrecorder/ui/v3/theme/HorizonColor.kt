@@ -4,7 +4,7 @@ import androidx.compose.ui.graphics.Color
 
 /**
  * Paleta de color "Horizon 2026" - Estética Neo-Cyberpunk & Studio Grade.
- * Optimizada para paneles OLED ultra-oscuros y modo claro de cristal líquido.
+ * Optimizada para paneles OLED ultra-oscuros, AMOLED negro puro y modo claro de cristal líquido.
  */
 object HorizonPalette {
     // Plasma Red (Grabación Activa & Acción Principal)
@@ -41,6 +41,11 @@ object HorizonPalette {
     val ObsidianOutlineVariant = Color(0xFF212A3B)
     val OnObsidianText = Color(0xFFF1F5F9)
     val OnObsidianMuted = Color(0xFF94A3B8)
+
+    // Modo AMOLED Negro Puro (#000000)
+    val AmoledBackground = Color(0xFF000000)
+    val AmoledSurface = Color(0xFF08080A)
+    val AmoledSurfaceVariant = Color(0xFF121216)
 
     // Superficies Claras Crystal Pure (Light Theme)
     val CrystalBackground = Color(0xFFF4F7FB)

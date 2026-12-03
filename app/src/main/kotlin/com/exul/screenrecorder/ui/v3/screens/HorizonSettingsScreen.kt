@@ -712,3 +712,27 @@ private fun formatFolderDisplay(raw: String): String {
         sub.ifBlank { "Carpeta seleccionada" }
     }.getOrDefault("Carpeta seleccionada")
 }
+
+@androidx.compose.ui.tooling.preview.Preview(name = "Horizon Settings Screen Dark", showBackground = true)
+@Composable
+private fun HorizonSettingsScreenDarkPreview() {
+    com.exul.screenrecorder.ui.v3.theme.HorizonTheme(themeMode = com.exul.screenrecorder.data.ThemeMode.DARK) {
+        HorizonSettingsScreen(
+            config = RecordingConfig(),
+            codecProbeState = com.exul.screenrecorder.codec.CodecProbeState.Loading,
+            onConfigChange = {}
+        )
+    }
+}
+
+@androidx.compose.ui.tooling.preview.Preview(name = "Horizon Settings Screen Light", showBackground = true)
+@Composable
+private fun HorizonSettingsScreenLightPreview() {
+    com.exul.screenrecorder.ui.v3.theme.HorizonTheme(themeMode = com.exul.screenrecorder.data.ThemeMode.LIGHT) {
+        HorizonSettingsScreen(
+            config = RecordingConfig(),
+            codecProbeState = com.exul.screenrecorder.codec.CodecProbeState.Loading,
+            onConfigChange = {}
+        )
+    }
+}
