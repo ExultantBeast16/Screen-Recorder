@@ -86,6 +86,7 @@ import com.exul.screenrecorder.ui.v3.components.HorizonBitrateCard
 import com.exul.screenrecorder.ui.v3.components.HorizonConfigSection
 import com.exul.screenrecorder.ui.v3.components.HorizonGlassCard
 import com.exul.screenrecorder.ui.v3.components.HorizonSelectChip
+import com.exul.screenrecorder.ui.v3.components.HorizonSkeletonCard
 import com.exul.screenrecorder.ui.v3.components.HorizonToggleRow
 import com.exul.screenrecorder.ui.v3.theme.HorizonPalette
 
@@ -150,19 +151,13 @@ private fun VideoTabContent(
 ) {
     when (codecProbeState) {
         is CodecProbeState.Loading -> {
-            Box(
+            LazyColumn(
                 modifier = Modifier.fillMaxSize(),
-                contentAlignment = Alignment.Center
+                contentPadding = PaddingValues(horizontal = 20.dp, vertical = 16.dp),
+                verticalArrangement = Arrangement.spacedBy(14.dp),
             ) {
-                HorizonGlassCard {
-                    Row(
-                        modifier = Modifier.padding(16.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(16.dp)
-                    ) {
-                        CircularProgressIndicator(modifier = Modifier.size(24.dp))
-                        Text("Analizando codificadores por hardware...")
-                    }
+                items(4) {
+                    HorizonSkeletonCard()
                 }
             }
         }
