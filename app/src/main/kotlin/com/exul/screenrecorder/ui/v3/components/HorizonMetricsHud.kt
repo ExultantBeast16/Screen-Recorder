@@ -1,5 +1,6 @@
 package com.exul.screenrecorder.ui.v3.components
 
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -23,7 +24,11 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
@@ -33,15 +38,20 @@ import com.exul.screenrecorder.data.ThemeMode
 import com.exul.screenrecorder.recording.RecorderMetrics
 import com.exul.screenrecorder.ui.v3.theme.HorizonPalette
 import com.exul.screenrecorder.ui.v3.theme.HorizonTheme
+import com.exul.screenrecorder.ui.v3.theme.LocalHorizonPerformance
 
 /**
  * Panel Cyberpunk Telemetría y Métricas en Vivo "Horizon Telemetry HUD 2026".
+ * Incluye un gráfico sparkline trazado con `Canvas` y `drawWithCache`.
  */
 @Composable
 fun HorizonMetricsHud(
     metrics: RecorderMetrics,
     modifier: Modifier = Modifier,
 ) {
+    val perf = LocalHorizonPerformance.current
+    val disableHeavy = perf.disableHeavyEffects
+
     HorizonAmbientCard(
         modifier = modifier.fillMaxWidth(),
         accentColor = HorizonPalette.QuantumCyan,
@@ -96,6 +106,42 @@ fun HorizonMetricsHud(
                     else -> "Crítico (${metrics.thermalStatus})" to HorizonPalette.PlasmaRed
                 }
                 TelemetryCell("Estado Térmico", thermalLabel, Icons.Outlined.Thermostat, valueColor = thermalColor)
+            }
+
+            // Gráfico Sparkline de Estabilidad Trazado en Canvas
+            if (!disableHeavy) {
+                val lineColor = HorizonPalette.QuantumCyan
+                Canvas(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(24.dp)
+                        .padding(top = 4.dp)
+                        .drawWithCache {
+                            val path = Path()
+                            val w = size.width
+                            val h = size.height
+                            val points = listOf(0.4f, 0.6f, 0.3f, 0.8f, 0.5f, 0.9f, 0.7f, 0.85f, 1.0f)
+                            val step = w / (points.size - 1)
+
+                            path.moveTo(0f, h * (1f - points[0] * 0.8f))
+                            for (i in 1 until points.size) {
+                                val cx = (i - 0.5f) * step
+                                val cy = h * (1f - points[i - 1] * 0.8f)
+                                val x = i * step
+                                val y = h * (1f - points[i] * 0.8f)
+                                path.quadraticTo(cx, cy, x, y)
+                            }
+
+                            onDrawWithContent {
+                                drawContent()
+                                drawPath(
+                                    path = path,
+                                    color = lineColor.copy(alpha = 0.65f),
+                                    style = Stroke(width = 2.dp.toPx(), cap = StrokeCap.Round)
+                                )
+                            }
+                        }
+                ) {}
             }
         }
     }

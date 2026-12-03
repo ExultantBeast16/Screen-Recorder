@@ -70,6 +70,7 @@ import com.exul.screenrecorder.data.RecordingConfig
 import com.exul.screenrecorder.data.RecordingItem
 import com.exul.screenrecorder.data.VIDEO_BITRATE_OPTIONS
 import com.exul.screenrecorder.recording.ScreenRecorder
+import com.exul.screenrecorder.ui.v3.components.HorizonAnimatedBackground
 import com.exul.screenrecorder.ui.v3.components.HorizonGlassCard
 import com.exul.screenrecorder.ui.v3.components.HorizonMetricsHud
 import com.exul.screenrecorder.ui.v3.components.HorizonStudioGauge
@@ -109,20 +110,177 @@ fun HorizonStudioScreen(
     val isCountdown = countdown > 0
     val isActive by remember { derivedStateOf { isRecording || isCountdown || isSaving } }
 
-    BoxWithConstraints(modifier = modifier.fillMaxSize()) {
-        val isWideScreen = maxWidth >= 600.dp
+    HorizonAnimatedBackground(
+        modifier = modifier.fillMaxSize(),
+        isRecording = isRecording,
+    ) {
+        BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
+            val isWideScreen = maxWidth >= 600.dp
 
-        if (isWideScreen) {
-            // Layout Adaptativo en 2 Columnas para Tablets, Plegables y Horizontal
-            Row(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(horizontal = 24.dp, vertical = 16.dp),
-                horizontalArrangement = Arrangement.spacedBy(24.dp),
-            ) {
-                // Columna Izquierda: Banners, Medidor Orbital y Cockpit
+            if (isWideScreen) {
+                // Layout Adaptativo en 2 Columnas para Tablets, Plegables y Horizontal
+                Row(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(horizontal = 24.dp, vertical = 16.dp),
+                    horizontalArrangement = Arrangement.spacedBy(24.dp),
+                ) {
+                    // Columna Izquierda: Banners, Medidor Orbital y Cockpit
+                    LazyColumn(
+                        modifier = Modifier.weight(1f),
+                        verticalArrangement = Arrangement.spacedBy(20.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                    ) {
+                        item {
+                            HorizonStatusBanner(
+                                recordingState = currentState,
+                                onOpenRecording = { path ->
+                                    val matched = recentRecordings.firstOrNull {
+                                        it.uri.toString() == path || it.uri.path == path || it.id == path
+                                    } ?: RecordingItem(
+                                        id = path,
+                                        uri = if (path.startsWith("content://")) Uri.parse(path) else Uri.fromFile(File(path)),
+                                        name = path.substringAfterLast('/'),
+                                        sizeBytes = 0L,
+                                        dateModifiedMs = System.currentTimeMillis()
+                                    )
+                                    onOpenRecording(matched)
+                                },
+                                onShareRecording = { path ->
+                                    val matched = recentRecordings.firstOrNull {
+                                        it.uri.toString() == path || it.uri.path == path || it.id == path
+                                    } ?: RecordingItem(
+                                        id = path,
+                                        uri = if (path.startsWith("content://")) Uri.parse(path) else Uri.fromFile(File(path)),
+                                        name = path.substringAfterLast('/'),
+                                        sizeBytes = 0L,
+                                        dateModifiedMs = System.currentTimeMillis()
+                                    )
+                                    onShareRecording(matched)
+                                }
+                            )
+                        }
+
+                        item {
+                            HorizonStudioGauge(
+                                recordingState = currentState,
+                                countdown = countdown,
+                                enabled = !isSaving,
+                                onStartRecording = onStartRecording,
+                                onStopRecording = onStopRecording,
+                                onCancelCountdown = onCancelCountdown,
+                            )
+                        }
+
+                        if (isRecording) {
+                            item {
+                                Row(
+                                    horizontalArrangement = Arrangement.spacedBy(14.dp),
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    ElevatedButton(
+                                        onClick = if (isPaused) onResumeRecording else onPauseRecording,
+                                        shape = CircleShape,
+                                        colors = ButtonDefaults.elevatedButtonColors(
+                                            containerColor = if (isPaused) HorizonPalette.DarkAmberContainer else MaterialTheme.colorScheme.secondaryContainer,
+                                            contentColor = if (isPaused) HorizonPalette.OnAmberContainer else MaterialTheme.colorScheme.onSecondaryContainer,
+                                        ),
+                                        contentPadding = PaddingValues(horizontal = 26.dp, vertical = 14.dp),
+                                    ) {
+                                        Icon(
+                                            imageVector = if (isPaused) Icons.Default.PlayArrow else Icons.Default.Pause,
+                                            contentDescription = null,
+                                            modifier = Modifier.size(20.dp)
+                                        )
+                                        Spacer(Modifier.width(8.dp))
+                                        Text(if (isPaused) "Reanudar" else "Pausar", fontWeight = FontWeight.Bold)
+                                    }
+
+                                    FilledTonalButton(
+                                        onClick = onStopRecording,
+                                        shape = CircleShape,
+                                        colors = ButtonDefaults.filledTonalButtonColors(
+                                            containerColor = MaterialTheme.colorScheme.errorContainer,
+                                            contentColor = MaterialTheme.colorScheme.onErrorContainer,
+                                        ),
+                                        contentPadding = PaddingValues(horizontal = 26.dp, vertical = 14.dp),
+                                    ) {
+                                        Icon(Icons.Default.Stop, contentDescription = null, modifier = Modifier.size(20.dp))
+                                        Spacer(Modifier.width(8.dp))
+                                        Text("Finalizar", fontWeight = FontWeight.Bold)
+                                    }
+                                }
+                            }
+                        }
+
+                        if (!isActive) {
+                            item {
+                                HorizonCockpitSummary(
+                                    config = config,
+                                    onClick = onOpenSettings,
+                                )
+                            }
+                        }
+                    }
+
+                    // Columna Derecha: HUD Telemetría y Galería de Grabaciones
+                    LazyColumn(
+                        modifier = Modifier.weight(1f),
+                        verticalArrangement = Arrangement.spacedBy(20.dp),
+                    ) {
+                        if (config.showMetricsPanel && currentState is ScreenRecorder.State.Recording) {
+                            item {
+                                HorizonMetricsHud(metrics = currentState.metrics)
+                            }
+                        }
+
+                        if (!isActive && recentRecordings.isNotEmpty()) {
+                            item {
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.SpaceBetween,
+                                ) {
+                                    Row(
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                                    ) {
+                                        Icon(
+                                            Icons.Default.Folder,
+                                            contentDescription = null,
+                                            tint = MaterialTheme.colorScheme.primary,
+                                            modifier = Modifier.size(22.dp)
+                                        )
+                                        Text(
+                                            text = "Grabaciones Recientes",
+                                            style = MaterialTheme.typography.titleMedium,
+                                            fontWeight = FontWeight.Bold,
+                                            color = MaterialTheme.colorScheme.onSurface
+                                        )
+                                    }
+                                    Text(
+                                        text = "${recentRecordings.size} archivos",
+                                        style = MaterialTheme.typography.labelMedium,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                                    )
+                                }
+                            }
+
+                            items(recentRecordings, key = { it.id }) { item ->
+                                HorizonRecordingCard(
+                                    item = item,
+                                    onOpen = { onOpenRecording(item) },
+                                    onShare = { onShareRecording(item) }
+                                )
+                            }
+                        }
+                    }
+                }
+            } else {
+                // Layout Estándar Teléfono
                 LazyColumn(
-                    modifier = Modifier.weight(1f),
+                    modifier = Modifier.fillMaxSize(),
+                    contentPadding = PaddingValues(horizontal = 20.dp, vertical = 16.dp),
                     verticalArrangement = Arrangement.spacedBy(20.dp),
                     horizontalAlignment = Alignment.CenterHorizontally,
                 ) {
@@ -208,24 +366,18 @@ fun HorizonStudioScreen(
                         }
                     }
 
+                    if (config.showMetricsPanel && currentState is ScreenRecorder.State.Recording) {
+                        item {
+                            HorizonMetricsHud(metrics = currentState.metrics)
+                        }
+                    }
+
                     if (!isActive) {
                         item {
                             HorizonCockpitSummary(
                                 config = config,
                                 onClick = onOpenSettings,
                             )
-                        }
-                    }
-                }
-
-                // Columna Derecha: HUD Telemetría y Galería de Grabaciones
-                LazyColumn(
-                    modifier = Modifier.weight(1f),
-                    verticalArrangement = Arrangement.spacedBy(20.dp),
-                ) {
-                    if (config.showMetricsPanel && currentState is ScreenRecorder.State.Recording) {
-                        item {
-                            HorizonMetricsHud(metrics = currentState.metrics)
                         }
                     }
 
@@ -269,205 +421,59 @@ fun HorizonStudioScreen(
                             )
                         }
                     }
+
+                    item { Spacer(Modifier.height(36.dp)) }
                 }
             }
-        } else {
-            // Layout Estándar Teléfono
-            LazyColumn(
+
+            // Cortina In-App de Cuenta Atrás
+            AnimatedVisibility(
+                visible = isCountdown && !hasOverlay,
+                enter = fadeIn(tween(250)),
+                exit = fadeOut(tween(300)),
                 modifier = Modifier.fillMaxSize(),
-                contentPadding = PaddingValues(horizontal = 20.dp, vertical = 16.dp),
-                verticalArrangement = Arrangement.spacedBy(20.dp),
-                horizontalAlignment = Alignment.CenterHorizontally,
             ) {
-                item {
-                    HorizonStatusBanner(
-                        recordingState = currentState,
-                        onOpenRecording = { path ->
-                            val matched = recentRecordings.firstOrNull {
-                                it.uri.toString() == path || it.uri.path == path || it.id == path
-                            } ?: RecordingItem(
-                                id = path,
-                                uri = if (path.startsWith("content://")) Uri.parse(path) else Uri.fromFile(File(path)),
-                                name = path.substringAfterLast('/'),
-                                sizeBytes = 0L,
-                                dateModifiedMs = System.currentTimeMillis()
+                Surface(
+                    modifier = Modifier.fillMaxSize(),
+                    color = MaterialTheme.colorScheme.scrim.copy(alpha = 0.88f),
+                ) {
+                    Box(
+                        modifier = Modifier.fillMaxSize(),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                            val scale by animateFloatAsState(
+                                targetValue = 1.15f,
+                                animationSpec = tween(400, easing = FastOutSlowInEasing),
+                                label = "countdown_pulse",
                             )
-                            onOpenRecording(matched)
-                        },
-                        onShareRecording = { path ->
-                            val matched = recentRecordings.firstOrNull {
-                                it.uri.toString() == path || it.uri.path == path || it.id == path
-                            } ?: RecordingItem(
-                                id = path,
-                                uri = if (path.startsWith("content://")) Uri.parse(path) else Uri.fromFile(File(path)),
-                                name = path.substringAfterLast('/'),
-                                sizeBytes = 0L,
-                                dateModifiedMs = System.currentTimeMillis()
-                            )
-                            onShareRecording(matched)
-                        }
-                    )
-                }
-
-                item {
-                    HorizonStudioGauge(
-                        recordingState = currentState,
-                        countdown = countdown,
-                        enabled = !isSaving,
-                        onStartRecording = onStartRecording,
-                        onStopRecording = onStopRecording,
-                        onCancelCountdown = onCancelCountdown,
-                    )
-                }
-
-                if (isRecording) {
-                    item {
-                        Row(
-                            horizontalArrangement = Arrangement.spacedBy(14.dp),
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            ElevatedButton(
-                                onClick = if (isPaused) onResumeRecording else onPauseRecording,
-                                shape = CircleShape,
-                                colors = ButtonDefaults.elevatedButtonColors(
-                                    containerColor = if (isPaused) HorizonPalette.DarkAmberContainer else MaterialTheme.colorScheme.secondaryContainer,
-                                    contentColor = if (isPaused) HorizonPalette.OnAmberContainer else MaterialTheme.colorScheme.onSecondaryContainer,
+                            Text(
+                                text = countdown.toString(),
+                                style = TextStyle(
+                                    fontSize = 160.sp,
+                                    fontWeight = FontWeight.Black,
+                                    color = Color.White,
+                                    shadow = Shadow(
+                                        color = HorizonPalette.PlasmaRed,
+                                        offset = Offset.Zero,
+                                        blurRadius = 45f,
+                                    ),
                                 ),
-                                contentPadding = PaddingValues(horizontal = 26.dp, vertical = 14.dp),
-                            ) {
-                                Icon(
-                                    imageVector = if (isPaused) Icons.Default.PlayArrow else Icons.Default.Pause,
-                                    contentDescription = null,
-                                    modifier = Modifier.size(20.dp)
-                                )
-                                Spacer(Modifier.width(8.dp))
-                                Text(if (isPaused) "Reanudar" else "Pausar", fontWeight = FontWeight.Bold)
-                            }
-
+                                modifier = Modifier.scale(scale),
+                            )
+                            Spacer(Modifier.height(28.dp))
                             FilledTonalButton(
-                                onClick = onStopRecording,
+                                onClick = onCancelCountdown,
                                 shape = CircleShape,
                                 colors = ButtonDefaults.filledTonalButtonColors(
                                     containerColor = MaterialTheme.colorScheme.errorContainer,
                                     contentColor = MaterialTheme.colorScheme.onErrorContainer,
-                                ),
-                                contentPadding = PaddingValues(horizontal = 26.dp, vertical = 14.dp),
+                                )
                             ) {
-                                Icon(Icons.Default.Stop, contentDescription = null, modifier = Modifier.size(20.dp))
+                                Icon(Icons.Default.Close, contentDescription = null)
                                 Spacer(Modifier.width(8.dp))
-                                Text("Finalizar", fontWeight = FontWeight.Bold)
+                                Text("Cancelar Cuenta Atrás", fontWeight = FontWeight.Bold)
                             }
-                        }
-                    }
-                }
-
-                if (config.showMetricsPanel && currentState is ScreenRecorder.State.Recording) {
-                    item {
-                        HorizonMetricsHud(metrics = currentState.metrics)
-                    }
-                }
-
-                if (!isActive) {
-                    item {
-                        HorizonCockpitSummary(
-                            config = config,
-                            onClick = onOpenSettings,
-                        )
-                    }
-                }
-
-                if (!isActive && recentRecordings.isNotEmpty()) {
-                    item {
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.SpaceBetween,
-                        ) {
-                            Row(
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(8.dp)
-                            ) {
-                                Icon(
-                                    Icons.Default.Folder,
-                                    contentDescription = null,
-                                    tint = MaterialTheme.colorScheme.primary,
-                                    modifier = Modifier.size(22.dp)
-                                )
-                                Text(
-                                    text = "Grabaciones Recientes",
-                                    style = MaterialTheme.typography.titleMedium,
-                                    fontWeight = FontWeight.Bold,
-                                    color = MaterialTheme.colorScheme.onSurface
-                                )
-                            }
-                            Text(
-                                text = "${recentRecordings.size} archivos",
-                                style = MaterialTheme.typography.labelMedium,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
-                            )
-                        }
-                    }
-
-                    items(recentRecordings, key = { it.id }) { item ->
-                        HorizonRecordingCard(
-                            item = item,
-                            onOpen = { onOpenRecording(item) },
-                            onShare = { onShareRecording(item) }
-                        )
-                    }
-                }
-
-                item { Spacer(Modifier.height(36.dp)) }
-            }
-        }
-
-        // Cortina In-App de Cuenta Atrás
-        AnimatedVisibility(
-            visible = isCountdown && !hasOverlay,
-            enter = fadeIn(tween(250)),
-            exit = fadeOut(tween(300)),
-            modifier = Modifier.fillMaxSize(),
-        ) {
-            Surface(
-                modifier = Modifier.fillMaxSize(),
-                color = MaterialTheme.colorScheme.scrim.copy(alpha = 0.88f),
-            ) {
-                Box(
-                    modifier = Modifier.fillMaxSize(),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                        val scale by animateFloatAsState(
-                            targetValue = 1.15f,
-                            animationSpec = tween(400, easing = FastOutSlowInEasing),
-                            label = "countdown_pulse",
-                        )
-                        Text(
-                            text = countdown.toString(),
-                            style = TextStyle(
-                                fontSize = 160.sp,
-                                fontWeight = FontWeight.Black,
-                                color = Color.White,
-                                shadow = Shadow(
-                                    color = HorizonPalette.PlasmaRed,
-                                    offset = Offset.Zero,
-                                    blurRadius = 45f,
-                                ),
-                            ),
-                            modifier = Modifier.scale(scale),
-                        )
-                        Spacer(Modifier.height(28.dp))
-                        FilledTonalButton(
-                            onClick = onCancelCountdown,
-                            shape = CircleShape,
-                            colors = ButtonDefaults.filledTonalButtonColors(
-                                containerColor = MaterialTheme.colorScheme.errorContainer,
-                                contentColor = MaterialTheme.colorScheme.onErrorContainer,
-                            )
-                        ) {
-                            Icon(Icons.Default.Close, contentDescription = null)
-                            Spacer(Modifier.width(8.dp))
-                            Text("Cancelar Cuenta Atrás", fontWeight = FontWeight.Bold)
                         }
                     }
                 }
