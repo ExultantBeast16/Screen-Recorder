@@ -17,6 +17,7 @@ import androidx.activity.viewModels
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import com.exul.screenrecorder.data.AudioSourceOption
 import com.exul.screenrecorder.recording.ScreenRecorder
 import com.exul.screenrecorder.service.PermissionCoordinator
@@ -78,6 +79,7 @@ class MainActivity : ComponentActivity() {
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        installSplashScreen()
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         checkNotificationPermission()

@@ -67,5 +67,6 @@ dependencies {
     implementation(libs.coroutines.android)
     implementation(libs.coroutines.core)
     implementation(libs.core.ktx)
+    implementation(libs.core.splashscreen)
     testImplementation(libs.junit)
 }
