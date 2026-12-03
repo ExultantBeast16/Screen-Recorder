@@ -11,6 +11,9 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.NavigationBarItemDefaults
+import androidx.compose.material3.NavigationRail
+import androidx.compose.material3.NavigationRailItem
+import androidx.compose.material3.NavigationRailItemDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -36,7 +39,7 @@ val HORIZON_DOCK_DESTINATIONS = listOf(
 )
 
 /**
- * Dock de navegación flotante Horizon 2026 con barra de cristal y animaciones de cápsula.
+ * Dock de navegación inferior flotante Horizon 2026 para pantallas compactas.
  */
 @Composable
 fun HorizonNavigationDock(
@@ -69,6 +72,47 @@ fun HorizonNavigationDock(
                     )
                 },
                 colors = NavigationBarItemDefaults.colors(
+                    indicatorColor = if (dest.screen == Screen.MAIN && isRecording) HorizonPalette.DarkPlasmaContainer else MaterialTheme.colorScheme.primaryContainer,
+                    selectedIconColor = if (dest.screen == Screen.MAIN && isRecording) HorizonPalette.PlasmaRed else MaterialTheme.colorScheme.onPrimaryContainer,
+                )
+            )
+        }
+    }
+}
+
+/**
+ * Riel de navegación lateral Horizon 2026 para tablets, plegables y pantallas anchas.
+ */
+@Composable
+fun HorizonNavigationRail(
+    currentScreen: Screen,
+    isRecording: Boolean,
+    onNavigateTo: (Screen) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    NavigationRail(
+        modifier = modifier.padding(vertical = 8.dp),
+        containerColor = MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.94f),
+    ) {
+        HORIZON_DOCK_DESTINATIONS.forEach { dest ->
+            val selected = currentScreen == dest.screen
+            NavigationRailItem(
+                selected = selected,
+                onClick = { onNavigateTo(dest.screen) },
+                icon = {
+                    Icon(
+                        imageVector = dest.icon,
+                        contentDescription = dest.label,
+                        modifier = Modifier.size(22.dp)
+                    )
+                },
+                label = {
+                    Text(
+                        text = dest.label,
+                        fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium
+                    )
+                },
+                colors = NavigationRailItemDefaults.colors(
                     indicatorColor = if (dest.screen == Screen.MAIN && isRecording) HorizonPalette.DarkPlasmaContainer else MaterialTheme.colorScheme.primaryContainer,
                     selectedIconColor = if (dest.screen == Screen.MAIN && isRecording) HorizonPalette.PlasmaRed else MaterialTheme.colorScheme.onPrimaryContainer,
                 )
