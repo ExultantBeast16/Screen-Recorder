@@ -1,4 +1,4 @@
-package com.exul.screenrecorder.ui.v2.screens
+package com.exul.screenrecorder.ui.v3.screens
 
 import android.content.Intent
 import android.net.Uri
@@ -81,21 +81,20 @@ import com.exul.screenrecorder.data.SAMPLE_RATE_OPTIONS
 import com.exul.screenrecorder.data.SupportLevel
 import com.exul.screenrecorder.data.ThemeMode
 import com.exul.screenrecorder.data.VideoCodec
-import com.exul.screenrecorder.data.VideoCodecCapabilities
-import com.exul.screenrecorder.ui.v2.components.ConfigChipSection
-import com.exul.screenrecorder.ui.v2.components.GlassCard
-import com.exul.screenrecorder.ui.v2.components.ModernAdvancedVideoSection
-import com.exul.screenrecorder.ui.v2.components.ModernBitrateCard
-import com.exul.screenrecorder.ui.v2.components.ModernSelectChip
-import com.exul.screenrecorder.ui.v2.components.ModernToggleRow
-import com.exul.screenrecorder.ui.v2.theme.CyberPalette
+import com.exul.screenrecorder.ui.v3.components.HorizonAdvancedCodecSection
+import com.exul.screenrecorder.ui.v3.components.HorizonBitrateCard
+import com.exul.screenrecorder.ui.v3.components.HorizonConfigSection
+import com.exul.screenrecorder.ui.v3.components.HorizonGlassCard
+import com.exul.screenrecorder.ui.v3.components.HorizonSelectChip
+import com.exul.screenrecorder.ui.v3.components.HorizonToggleRow
+import com.exul.screenrecorder.ui.v3.theme.HorizonPalette
 
 /**
- * Hub de Configuración "ScreenRecorder Pro 2026".
+ * Hub de Configuración "Horizon Settings Hub 2026".
  * Organiza las opciones en 3 pestañas principales: Video, Audio y Grabación/App.
  */
 @Composable
-fun SettingsHubScreen(
+fun HorizonSettingsScreen(
     config: RecordingConfig,
     codecProbeState: CodecProbeState,
     onConfigChange: (RecordingConfig.() -> RecordingConfig) -> Unit,
@@ -131,7 +130,7 @@ fun SettingsHubScreen(
         AnimatedContent(
             targetState = selectedTab,
             transitionSpec = { fadeIn(tween(200)) togetherWith fadeOut(tween(200)) },
-            label = "settings_tab",
+            label = "horizon_settings_tab",
             modifier = Modifier.fillMaxSize(),
         ) { tab ->
             when (tab) {
@@ -155,14 +154,14 @@ private fun VideoTabContent(
                 modifier = Modifier.fillMaxSize(),
                 contentAlignment = Alignment.Center
             ) {
-                GlassCard {
+                HorizonGlassCard {
                     Row(
                         modifier = Modifier.padding(16.dp),
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(16.dp)
                     ) {
                         CircularProgressIndicator(modifier = Modifier.size(24.dp))
-                        Text("Analizando capacidades de vídeo por hardware...")
+                        Text("Analizando codificadores por hardware...")
                     }
                 }
             }
@@ -174,10 +173,10 @@ private fun VideoTabContent(
                 contentPadding = PaddingValues(horizontal = 20.dp, vertical = 16.dp),
                 verticalArrangement = Arrangement.spacedBy(14.dp),
             ) {
-                // Banner Vendor Driver
+                // Driver de Encoder Vendor
                 if (caps.detectedEncoderVendor.isNotEmpty()) {
                     item {
-                        GlassCard(modifier = Modifier.fillMaxWidth()) {
+                        HorizonGlassCard(modifier = Modifier.fillMaxWidth()) {
                             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                                 Row(
                                     verticalAlignment = Alignment.CenterVertically,
@@ -209,9 +208,9 @@ private fun VideoTabContent(
                                             modifier = Modifier
                                                 .size(10.dp)
                                                 .clip(CircleShape)
-                                                .background(CyberPalette.AmberSpark)
+                                                .background(HorizonPalette.SolarAmber)
                                         )
-                                        Text("Soporte Parcial", style = MaterialTheme.typography.labelSmall, color = CyberPalette.AmberSpark)
+                                        Text("Soporte Parcial", style = MaterialTheme.typography.labelSmall, color = HorizonPalette.SolarAmber)
                                     }
                                     Row(
                                         verticalAlignment = Alignment.CenterVertically,
@@ -233,10 +232,10 @@ private fun VideoTabContent(
 
                 // Códec de Video
                 item {
-                    ConfigChipSection("Códec de Video", Icons.Default.Videocam) {
+                    HorizonConfigSection("Códec de Video", Icons.Default.Videocam) {
                         VideoCodec.entries.forEach { codec ->
                             val level = caps.videoCodecSupport[codec] ?: SupportLevel.UNSUPPORTED
-                            ModernSelectChip(
+                            HorizonSelectChip(
                                 label = codec.label,
                                 selected = config.videoCodec == codec,
                                 supportLevel = level,
@@ -256,15 +255,15 @@ private fun VideoTabContent(
 
                 if (config.videoCodec == VideoCodec.APV) {
                     item {
-                        GlassCard(
+                        HorizonGlassCard(
                             modifier = Modifier.fillMaxWidth(),
-                            glowColor = CyberPalette.AmberSpark,
+                            glowColor = HorizonPalette.SolarAmber,
                         ) {
                             Row(
                                 horizontalArrangement = Arrangement.spacedBy(10.dp),
                                 verticalAlignment = Alignment.CenterVertically,
                             ) {
-                                Icon(Icons.Default.Warning, contentDescription = null, tint = CyberPalette.AmberSpark)
+                                Icon(Icons.Default.Warning, contentDescription = null, tint = HorizonPalette.SolarAmber)
                                 Text(
                                     text = "APV (Android 16+): Formato de edición profesional de ultra-alta fidelidad.",
                                     style = MaterialTheme.typography.bodySmall,
@@ -277,9 +276,9 @@ private fun VideoTabContent(
 
                 // Resolución
                 item {
-                    ConfigChipSection("Resolución de Pantalla") {
+                    HorizonConfigSection("Resolución de Pantalla") {
                         Resolution.entries.forEach { res ->
-                            ModernSelectChip(res.label, config.resolution == res) {
+                            HorizonSelectChip(res.label, config.resolution == res) {
                                 onConfigChange { copy(resolution = res) }
                             }
                         }
@@ -311,9 +310,9 @@ private fun VideoTabContent(
 
                 // FPS
                 item {
-                    ConfigChipSection("Fotogramas Por Segundo (FPS)") {
+                    HorizonConfigSection("Fotogramas Por Segundo (FPS)") {
                         FPS_OPTIONS.forEach { fps ->
-                            ModernSelectChip("$fps FPS", config.fps == fps) {
+                            HorizonSelectChip("$fps FPS", config.fps == fps) {
                                 onConfigChange { copy(fps = fps) }
                             }
                         }
@@ -322,15 +321,15 @@ private fun VideoTabContent(
 
                 // Bitrate Card
                 item {
-                    ModernBitrateCard(config, onConfigChange)
+                    HorizonBitrateCard(config, onConfigChange)
                 }
 
                 // Perfiles por Códec
                 if (config.videoCodec == VideoCodec.H264) {
                     item {
-                        ConfigChipSection("Perfil H.264") {
+                        HorizonConfigSection("Perfil H.264") {
                             H264Profile.entries.forEach { p ->
-                                ModernSelectChip(
+                                HorizonSelectChip(
                                     label = p.label,
                                     selected = config.h264Profile == p,
                                     supportLevel = caps.h264ProfileSupport[p] ?: SupportLevel.UNSUPPORTED,
@@ -344,9 +343,9 @@ private fun VideoTabContent(
 
                 if (config.videoCodec == VideoCodec.H265) {
                     item {
-                        ConfigChipSection("Perfil H.265") {
+                        HorizonConfigSection("Perfil H.265") {
                             H265Profile.entries.forEach { p ->
-                                ModernSelectChip(
+                                HorizonSelectChip(
                                     label = p.label,
                                     selected = config.h265Profile == p,
                                     supportLevel = caps.h265ProfileSupport[p] ?: SupportLevel.UNSUPPORTED,
@@ -360,9 +359,9 @@ private fun VideoTabContent(
 
                 if (config.videoCodec == VideoCodec.AV1) {
                     item {
-                        ConfigChipSection("Perfil AV1") {
+                        HorizonConfigSection("Perfil AV1") {
                             AV1Profile.entries.forEach { p ->
-                                ModernSelectChip(
+                                HorizonSelectChip(
                                     label = p.label,
                                     selected = config.av1Profile == p,
                                     supportLevel = caps.av1ProfileSupport[p] ?: SupportLevel.UNSUPPORTED,
@@ -376,9 +375,9 @@ private fun VideoTabContent(
 
                 if (config.videoCodec == VideoCodec.APV) {
                     item {
-                        ConfigChipSection("Perfil APV") {
+                        HorizonConfigSection("Perfil APV") {
                             APVProfile.entries.forEach { p ->
-                                ModernSelectChip(
+                                HorizonSelectChip(
                                     label = p.label,
                                     selected = config.apvProfile == p,
                                     supportLevel = caps.apvProfileSupport[p] ?: SupportLevel.UNSUPPORTED,
@@ -390,22 +389,22 @@ private fun VideoTabContent(
                     }
                 }
 
-                // Sección Avanzada (Aparición Acordeón)
+                // Sección Avanzada
                 item {
-                    ModernAdvancedVideoSection(config, caps, onConfigChange)
+                    HorizonAdvancedCodecSection(config, caps, onConfigChange)
                 }
 
                 // Frame rate variable
                 item {
-                    ModernToggleRow(
+                    HorizonToggleRow(
                         title = "Frame Rate Variable (Pantalla Estática)",
-                        subtitle = "Reduce drásticamente el tamaño al grabar contenido fijo",
+                        subtitle = "Reduce el tamaño al capturar contenido estático",
                         checked = config.variableFps,
                         onToggle = { onConfigChange { copy(variableFps = it) } },
                     )
                 }
 
-                item { Spacer(Modifier.height(32.dp)) }
+                item { Spacer(Modifier.height(36.dp)) }
             }
         }
     }
@@ -423,9 +422,9 @@ private fun AudioTabContent(
     ) {
         // Fuente de audio
         item {
-            ConfigChipSection("Fuente de Captura de Audio", Icons.Default.Mic) {
+            HorizonConfigSection("Fuente de Captura de Audio", Icons.Default.Mic) {
                 AudioSourceOption.entries.forEach { src ->
-                    ModernSelectChip(
+                    HorizonSelectChip(
                         label = src.label,
                         subtitle = src.desc,
                         selected = config.audioSource == src,
@@ -439,10 +438,10 @@ private fun AudioTabContent(
         if (config.audioSource != AudioSourceOption.NONE) {
             // Códec de audio
             item {
-                ConfigChipSection("Códec de Audio") {
+                HorizonConfigSection("Códec de Audio") {
                     val compatible = config.outputFormat.compatibleAudioCodecs
                     compatible.forEach { codec ->
-                        ModernSelectChip(codec.label, config.audioCodec == codec) {
+                        HorizonSelectChip(codec.label, config.audioCodec == codec) {
                             onConfigChange {
                                 if (codec == AudioCodecOption.OPUS)
                                     copy(audioCodec = codec, sampleRate = 48000)
@@ -456,21 +455,21 @@ private fun AudioTabContent(
 
             // Bitrate de audio
             item {
-                ConfigChipSection("Bitrate de Audio") {
+                HorizonConfigSection("Bitrate de Audio") {
                     AUDIO_BITRATE_OPTIONS.forEach { (kbps, label) ->
-                        ModernSelectChip(label, config.audioBitrateKbps == kbps) {
+                        HorizonSelectChip(label, config.audioBitrateKbps == kbps) {
                             onConfigChange { copy(audioBitrateKbps = kbps) }
                         }
                     }
                 }
             }
 
-            // Sample Rate (si no es Opus)
+            // Sample Rate
             if (config.audioCodec != AudioCodecOption.OPUS) {
                 item {
-                    ConfigChipSection("Tasa de Muestreo (Sample Rate)") {
+                    HorizonConfigSection("Tasa de Muestreo (Sample Rate)") {
                         SAMPLE_RATE_OPTIONS.forEach { (hz, label) ->
-                            ModernSelectChip(label, config.sampleRate == hz) {
+                            HorizonSelectChip(label, config.sampleRate == hz) {
                                 onConfigChange { copy(sampleRate = hz) }
                             }
                         }
@@ -480,9 +479,9 @@ private fun AudioTabContent(
 
             // Canales
             item {
-                ConfigChipSection("Canales de Audio") {
+                HorizonConfigSection("Canales de Audio") {
                     AudioChannels.entries.forEach { ch ->
-                        ModernSelectChip(ch.label, config.audioChannels == ch) {
+                        HorizonSelectChip(ch.label, config.audioChannels == ch) {
                             onConfigChange { copy(audioChannels = ch) }
                         }
                     }
@@ -490,7 +489,7 @@ private fun AudioTabContent(
             }
         }
 
-        item { Spacer(Modifier.height(32.dp)) }
+        item { Spacer(Modifier.height(36.dp)) }
     }
 }
 
@@ -518,9 +517,9 @@ private fun RecordingTabContent(
     ) {
         // Tema de la app
         item {
-            ConfigChipSection("Tema de la Aplicación", Icons.Default.Palette) {
+            HorizonConfigSection("Tema de la Aplicación", Icons.Default.Palette) {
                 ThemeMode.entries.forEach { mode ->
-                    ModernSelectChip(mode.label, config.themeMode == mode) {
+                    HorizonSelectChip(mode.label, config.themeMode == mode) {
                         onConfigChange { copy(themeMode = mode) }
                     }
                 }
@@ -529,9 +528,9 @@ private fun RecordingTabContent(
 
         // Formato de salida
         item {
-            ConfigChipSection("Formato de Salida de Video", Icons.Default.Storage) {
+            HorizonConfigSection("Formato de Salida de Video", Icons.Default.Storage) {
                 OutputFormat.entries.forEach { fmt ->
-                    ModernSelectChip("${fmt.label} (.${fmt.ext})", config.outputFormat == fmt) {
+                    HorizonSelectChip("${fmt.label} (.${fmt.ext})", config.outputFormat == fmt) {
                         onConfigChange {
                             val newCodec = if (audioCodec !in fmt.compatibleAudioCodecs)
                                 fmt.compatibleAudioCodecs.first()
@@ -544,12 +543,12 @@ private fun RecordingTabContent(
             }
         }
 
-        // Carpeta de salida SAF / MediaStore
+        // Carpeta de almacenamiento
         item {
             val displayFolder = formatFolderDisplay(config.outputDirPath)
             val isSafUri = config.outputDirPath.startsWith("content://")
 
-            GlassCard(modifier = Modifier.fillMaxWidth()) {
+            HorizonGlassCard(modifier = Modifier.fillMaxWidth()) {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text(
                         text = "Directorio de Almacenamiento",
@@ -589,9 +588,9 @@ private fun RecordingTabContent(
             }
         }
 
-        // Nombre base del archivo
+        // Nombre base de archivo
         item {
-            GlassCard(modifier = Modifier.fillMaxWidth()) {
+            HorizonGlassCard(modifier = Modifier.fillMaxWidth()) {
                 OutlinedTextField(
                     value = config.fileNameTemplate,
                     onValueChange = { onConfigChange { copy(fileNameTemplate = it) } },
@@ -605,9 +604,9 @@ private fun RecordingTabContent(
 
         // Cuenta atrás
         item {
-            ConfigChipSection("Cuenta Atrás Antes de Grabar", Icons.Default.Timer) {
+            HorizonConfigSection("Cuenta Atrás Antes de Grabar", Icons.Default.Timer) {
                 COUNTDOWN_OPTIONS.forEach { (sec, label) ->
-                    ModernSelectChip(label, config.countdownSec == sec) {
+                    HorizonSelectChip(label, config.countdownSec == sec) {
                         onConfigChange { copy(countdownSec = sec) }
                     }
                 }
@@ -616,9 +615,9 @@ private fun RecordingTabContent(
 
         // Duración máxima
         item {
-            ConfigChipSection("Límite de Duración Máxima") {
+            HorizonConfigSection("Límite de Duración Máxima") {
                 MAX_DURATION_OPTIONS.forEach { (sec, label) ->
-                    ModernSelectChip(label, config.maxDurationSec == sec) {
+                    HorizonSelectChip(label, config.maxDurationSec == sec) {
                         onConfigChange { copy(maxDurationSec = sec) }
                     }
                 }
@@ -627,9 +626,9 @@ private fun RecordingTabContent(
 
         // Tamaño máximo
         item {
-            ConfigChipSection("Límite de Tamaño de Archivo") {
+            HorizonConfigSection("Límite de Tamaño de Archivo") {
                 MAX_SIZE_OPTIONS.forEach { (mb, label) ->
-                    ModernSelectChip(label, config.maxFileSizeMb == mb) {
+                    HorizonSelectChip(label, config.maxFileSizeMb == mb) {
                         onConfigChange { copy(maxFileSizeMb = mb) }
                     }
                 }
@@ -638,7 +637,7 @@ private fun RecordingTabContent(
 
         // Toggles de comportamiento
         item {
-            ModernToggleRow(
+            HorizonToggleRow(
                 title = "Detener al apagar la pantalla",
                 checked = config.stopOnScreenOff,
                 onToggle = { onConfigChange { copy(stopOnScreenOff = it) } },
@@ -646,7 +645,7 @@ private fun RecordingTabContent(
         }
 
         item {
-            ModernToggleRow(
+            HorizonToggleRow(
                 title = "Detener por batería baja",
                 checked = config.stopOnLowBattery,
                 onToggle = { onConfigChange { copy(stopOnLowBattery = it) } },
@@ -655,9 +654,9 @@ private fun RecordingTabContent(
 
         if (config.stopOnLowBattery) {
             item {
-                ConfigChipSection("Umbral de Batería Baja") {
+                HorizonConfigSection("Umbral de Batería Baja") {
                     BATTERY_THRESHOLD_OPTIONS.forEach { pct ->
-                        ModernSelectChip("$pct%", config.lowBatteryThreshold == pct) {
+                        HorizonSelectChip("$pct%", config.lowBatteryThreshold == pct) {
                             onConfigChange { copy(lowBatteryThreshold = pct) }
                         }
                     }
@@ -666,8 +665,8 @@ private fun RecordingTabContent(
         }
 
         item {
-            ModernToggleRow(
-                title = "Panel de Métricas en Vivo (Modo Desarrollador)",
+            HorizonToggleRow(
+                title = "Panel de Telemetría en Vivo (HUD Desarrollador)",
                 subtitle = "Muestra FPS, bitrate real, escritura en disco y temperatura",
                 checked = config.showMetricsPanel,
                 onToggle = { onConfigChange { copy(showMetricsPanel = it) } },
@@ -677,16 +676,16 @@ private fun RecordingTabContent(
         // Aviso Xiaomi / HyperOS
         if (XiaomiCompat.isXiaomiDevice()) {
             item {
-                GlassCard(
+                HorizonGlassCard(
                     modifier = Modifier.fillMaxWidth(),
-                    glowColor = CyberPalette.AmberSpark,
+                    glowColor = HorizonPalette.SolarAmber,
                 ) {
                     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                         Text(
                             text = "Optimización Xiaomi / HyperOS / MIUI",
                             style = MaterialTheme.typography.titleSmall,
                             fontWeight = FontWeight.Bold,
-                            color = CyberPalette.AmberSpark,
+                            color = HorizonPalette.SolarAmber,
                         )
                         Text(
                             text = "Habilita 'Inicio Automático' y desactiva restricciones de batería para evitar cierres en segundo plano.",
@@ -701,7 +700,7 @@ private fun RecordingTabContent(
             }
         }
 
-        item { Spacer(Modifier.height(32.dp)) }
+        item { Spacer(Modifier.height(36.dp)) }
     }
 }
 

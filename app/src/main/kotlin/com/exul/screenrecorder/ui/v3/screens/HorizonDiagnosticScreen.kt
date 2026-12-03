@@ -1,4 +1,4 @@
-package com.exul.screenrecorder.ui.v2.screens
+package com.exul.screenrecorder.ui.v3.screens
 
 import android.content.Intent
 import android.os.Build
@@ -61,17 +61,17 @@ import com.exul.screenrecorder.codec.ChipDetector
 import com.exul.screenrecorder.codec.EncoderCaps
 import com.exul.screenrecorder.codec.Mime
 import com.exul.screenrecorder.codec.XiaomiCompat
-import com.exul.screenrecorder.ui.v2.components.GlassCard
-import com.exul.screenrecorder.ui.v2.theme.CyberPalette
+import com.exul.screenrecorder.ui.v3.components.HorizonGlassCard
+import com.exul.screenrecorder.ui.v3.theme.HorizonPalette
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
 /**
- * Pantalla de Diagnóstico de Hardware y Motor de Códecs "CodecCompat Hub 2026".
+ * Pantalla de Diagnóstico Técnico de Hardware y Motor de Códecs "Horizon Codec Engine 2026".
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-fun HardwareDiagnosticScreen(
+fun HorizonDiagnosticScreen(
     lastReport: String?,
     onRefresh: () -> Unit,
     modifier: Modifier = Modifier,
@@ -104,7 +104,7 @@ fun HardwareDiagnosticScreen(
 
     val fullText = remember(dumps, chip, lastReport) {
         buildString {
-            appendLine("=== INFORMACIÓN DE COMPATIBILIDAD CODECCOMPAT PRO 2026 ===")
+            appendLine("=== INFORMACIÓN DE COMPATIBILIDAD HORIZON 2026 ===")
             appendLine("Chip / SoC: ${chip.describe()}")
             appendLine()
             if (!lastReport.isNullOrBlank()) {
@@ -135,7 +135,7 @@ fun HardwareDiagnosticScreen(
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Text(
-                    text = "Diagnóstico Técnico",
+                    text = "Motor HW & Diagnóstico",
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.Bold,
                 )
@@ -167,9 +167,9 @@ fun HardwareDiagnosticScreen(
 
         // Ficha del Procesador / SoC
         item {
-            GlassCard(
+            HorizonGlassCard(
                 modifier = Modifier.fillMaxWidth(),
-                glowColor = CyberPalette.ElectricCyan,
+                glowColor = HorizonPalette.QuantumCyan,
             ) {
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     Row(
@@ -179,14 +179,14 @@ fun HardwareDiagnosticScreen(
                     ) {
                         Surface(
                             shape = CircleShape,
-                            color = CyberPalette.DarkCyanContainer,
+                            color = HorizonPalette.DarkCyanContainer,
                             modifier = Modifier.size(36.dp)
                         ) {
                             Box(contentAlignment = Alignment.Center) {
                                 Icon(
                                     Icons.Default.Memory,
                                     contentDescription = null,
-                                    tint = CyberPalette.ElectricCyan,
+                                    tint = HorizonPalette.QuantumCyan,
                                     modifier = Modifier.size(20.dp)
                                 )
                             }
@@ -229,19 +229,19 @@ fun HardwareDiagnosticScreen(
             }
         }
 
-        // Xiaomi / HyperOS Notice Card
+        // Card Xiaomi / HyperOS
         if (XiaomiCompat.isXiaomiDevice()) {
             item {
-                GlassCard(
+                HorizonGlassCard(
                     modifier = Modifier.fillMaxWidth(),
-                    glowColor = CyberPalette.AmberSpark,
+                    glowColor = HorizonPalette.SolarAmber,
                 ) {
                     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         Text(
                             text = "Optimización HyperOS / MIUI Detectada",
                             style = MaterialTheme.typography.titleSmall,
                             fontWeight = FontWeight.Bold,
-                            color = CyberPalette.AmberSpark,
+                            color = HorizonPalette.SolarAmber,
                         )
                         Text(
                             text = "Habilita Inicio automático y Batería sin restricciones para mantener el servicio activo.",
@@ -257,7 +257,7 @@ fun HardwareDiagnosticScreen(
 
         // Informe Live CodecCompat Probe
         item {
-            GlassCard(modifier = Modifier.fillMaxWidth()) {
+            HorizonGlassCard(modifier = Modifier.fillMaxWidth()) {
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
@@ -380,7 +380,7 @@ fun HardwareDiagnosticScreen(
         // Encoders por Software Colapsables
         if (swEncoders.isNotEmpty()) {
             item {
-                GlassCard(modifier = Modifier.fillMaxWidth()) {
+                HorizonGlassCard(modifier = Modifier.fillMaxWidth()) {
                     Column {
                         Row(
                             modifier = Modifier.fillMaxWidth(),
@@ -413,7 +413,7 @@ fun HardwareDiagnosticScreen(
             }
         }
 
-        item { Spacer(Modifier.height(32.dp)) }
+        item { Spacer(Modifier.height(36.dp)) }
     }
 }
 
@@ -438,7 +438,7 @@ private fun TechPropertyRow(label: String, value: String) {
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun EncoderDumpCard(e: EncoderCaps) {
-    GlassCard(modifier = Modifier.fillMaxWidth()) {
+    HorizonGlassCard(modifier = Modifier.fillMaxWidth()) {
         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Row(
                 verticalAlignment = Alignment.CenterVertically,
@@ -477,7 +477,7 @@ private fun EncoderDumpCard(e: EncoderCaps) {
                     TechBadgeChip("Software", MaterialTheme.colorScheme.surfaceVariant, MaterialTheme.colorScheme.onSurfaceVariant)
                 }
                 if (e.vendor) {
-                    TechBadgeChip("Vendor Driver", CyberPalette.DarkCyanContainer, CyberPalette.OnCyanContainer)
+                    TechBadgeChip("Vendor Driver", HorizonPalette.DarkCyanContainer, HorizonPalette.OnCyanContainer)
                 }
                 if (e.surfaceInput) {
                     TechBadgeChip("Surface Input", MaterialTheme.colorScheme.secondaryContainer, MaterialTheme.colorScheme.onSecondaryContainer)

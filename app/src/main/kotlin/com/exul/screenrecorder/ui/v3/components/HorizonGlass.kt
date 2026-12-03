@@ -1,4 +1,4 @@
-package com.exul.screenrecorder.ui.v2.components
+package com.exul.screenrecorder.ui.v3.components
 
 import android.os.Build
 import androidx.compose.foundation.BorderStroke
@@ -23,15 +23,14 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 
 /**
- * Contenedor visual de estética Glassmorphic 2026.
- * Incorpora bordes luminosos sutiles y Blur decorativo (en API 31+).
- * Compatible con Android 10+ (API 29) mediante fallbacks de opacidad y capas sólidas.
+ * Contenedor futurista de cristal translúcido "Horizon Glass 2026".
+ * Soporta bordes luminosos neón, elevación sutil de sombra y retrocompatibilidad API 29+.
  */
 @Composable
-fun GlassCard(
+fun HorizonGlassCard(
     modifier: Modifier = Modifier,
-    shape: Shape = MaterialTheme.shapes.medium,
-    borderColor: Color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f),
+    shape: Shape = MaterialTheme.shapes.large,
+    borderColor: Color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f),
     glowColor: Color? = null,
     onClick: (() -> Unit)? = null,
     content: @Composable ColumnScope.() -> Unit,
@@ -49,9 +48,9 @@ fun GlassCard(
             1.5.dp,
             Brush.linearGradient(
                 colors = listOf(
-                    glowColor.copy(alpha = 0.8f),
+                    glowColor.copy(alpha = 0.85f),
                     borderColor,
-                    glowColor.copy(alpha = 0.3f),
+                    glowColor.copy(alpha = 0.25f),
                 )
             )
         )
@@ -62,33 +61,32 @@ fun GlassCard(
     Surface(
         modifier = baseModifier,
         shape = shape,
-        color = MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.85f),
-        tonalElevation = 6.dp,
-        shadowElevation = 4.dp,
+        color = MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.82f),
+        tonalElevation = 8.dp,
+        shadowElevation = 6.dp,
         border = borderStroke,
     ) {
         Column(
-            modifier = Modifier.padding(18.dp),
+            modifier = Modifier.padding(20.dp),
             content = content,
         )
     }
 }
 
 /**
- * Banner decorativo o tarjeta destacada con gradiente ambiental.
- * Totalmente compatible con API 29+.
+ * Tarjeta destacada con gradiente ambiental hiper-luminoso para banners y alertas.
  */
 @Composable
-fun AmbientHighlightCard(
+fun HorizonAmbientCard(
     modifier: Modifier = Modifier,
     accentColor: Color = MaterialTheme.colorScheme.primary,
-    shape: Shape = MaterialTheme.shapes.large,
+    shape: Shape = MaterialTheme.shapes.extraLarge,
     content: @Composable BoxScope.() -> Unit,
 ) {
     val backgroundBrush = Brush.verticalGradient(
         colors = listOf(
-            accentColor.copy(alpha = 0.18f),
-            MaterialTheme.colorScheme.surfaceContainer.copy(alpha = 0.95f),
+            accentColor.copy(alpha = 0.20f),
+            MaterialTheme.colorScheme.surfaceContainer.copy(alpha = 0.92f),
         )
     )
 
@@ -100,21 +98,21 @@ fun AmbientHighlightCard(
                 1.dp,
                 Brush.horizontalGradient(
                     listOf(
-                        accentColor.copy(alpha = 0.6f),
-                        accentColor.copy(alpha = 0.1f)
+                        accentColor.copy(alpha = 0.7f),
+                        accentColor.copy(alpha = 0.15f)
                     )
                 ),
                 shape
             )
-            .padding(18.dp),
+            .padding(20.dp),
         content = content,
     )
 }
 
 /**
- * Blur decorativo seguro por versión de API.
+ * Blur decorativo seguro para APIs Android.
  */
-fun Modifier.apiSafeBlur(radius: Dp): Modifier = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+fun Modifier.horizonSafeBlur(radius: Dp): Modifier = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
     this.blur(radius)
 } else {
     this

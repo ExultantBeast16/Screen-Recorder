@@ -1,4 +1,4 @@
-package com.exul.screenrecorder.ui.v2.components
+package com.exul.screenrecorder.ui.v3.components
 
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.expandVertically
@@ -48,13 +48,13 @@ import com.exul.screenrecorder.data.RecordingConfig
 import com.exul.screenrecorder.data.SupportLevel
 import com.exul.screenrecorder.data.VIDEO_BITRATE_OPTIONS
 import com.exul.screenrecorder.data.VideoCodecCapabilities
-import com.exul.screenrecorder.ui.v2.theme.CyberPalette
+import com.exul.screenrecorder.ui.v3.theme.HorizonPalette
 
 /**
- * Chip de selección moderno 2026 con soporte de estados de compatibilidad por hardware (API 29+).
+ * Chip de selección táctil Horizon 2026 con indicador de nivel de compatibilidad HW.
  */
 @Composable
-fun ModernSelectChip(
+fun HorizonSelectChip(
     label: String,
     selected: Boolean,
     subtitle: String? = null,
@@ -62,15 +62,14 @@ fun ModernSelectChip(
     onClick: () -> Unit,
 ) {
     var showReasonDialog by remember { mutableStateOf(false) }
-
-    val amber = CyberPalette.AmberSpark
+    val amber = HorizonPalette.SolarAmber
 
     val chipColors = when (supportLevel) {
         SupportLevel.PARTIAL -> FilterChipDefaults.filterChipColors(
-            containerColor = amber.copy(alpha = 0.15f),
+            containerColor = amber.copy(alpha = 0.16f),
             labelColor = amber,
             iconColor = amber,
-            selectedContainerColor = amber.copy(alpha = 0.35f),
+            selectedContainerColor = amber.copy(alpha = 0.38f),
             selectedLabelColor = amber,
             selectedLeadingIconColor = amber,
         )
@@ -103,7 +102,7 @@ fun ModernSelectChip(
             Column(modifier = Modifier.padding(vertical = 4.dp)) {
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
                 ) {
                     Text(
                         text = label,
@@ -113,7 +112,7 @@ fun ModernSelectChip(
                     when (supportLevel) {
                         SupportLevel.PARTIAL -> Icon(
                             Icons.Default.Info,
-                            contentDescription = "Compatibilidad parcial",
+                            contentDescription = "Soporte parcial",
                             modifier = Modifier.size(14.dp),
                             tint = amber,
                         )
@@ -148,20 +147,20 @@ fun ModernSelectChip(
                 Icon(
                     imageVector = if (isUnsupported) Icons.Default.Warning else Icons.Default.Info,
                     contentDescription = null,
-                    tint = if (isUnsupported) MaterialTheme.colorScheme.error else amber
+                    tint = if (isUnsupported) MaterialTheme.colorScheme.error else amber,
                 )
             },
             title = {
                 Text(
-                    text = if (isUnsupported) "Opción no soportada por hardware" else "Soporte parcial detectado"
+                    text = if (isUnsupported) "Aviso de Incompatibilidad por Hardware" else "Compatibilidad Parcial Detectada"
                 )
             },
             text = {
                 Text(
                     text = if (isUnsupported)
-                        "La opción \"$label\" no está soportada por el codificador acelerado por hardware de tu chipset."
+                        "La opción \"$label\" no está soportada por el codificador hardware de tu dispositivo."
                     else
-                        "La opción \"$label\" tiene soporte parcial en tu dispositivo. Podría requerir codificación por software."
+                        "La opción \"$label\" tiene soporte parcial en tu procesador. Podría recurrir a codificación por software."
                 )
             },
             confirmButton = {
@@ -170,7 +169,7 @@ fun ModernSelectChip(
                         showReasonDialog = false
                         onClick()
                     }) {
-                        Text("Seleccionar de todos modos")
+                        Text("Forzar Selección")
                     }
                 } else {
                     TextButton(onClick = { showReasonDialog = false }) {
@@ -190,35 +189,35 @@ fun ModernSelectChip(
 }
 
 /**
- * Sección estilizada con tarjeta glassmorphic para agrupar chips de configuración.
+ * Sección envolvente con tarjeta de cristal para grupos de opciones.
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-fun ConfigChipSection(
+fun HorizonConfigSection(
     title: String,
     icon: ImageVector? = null,
     subtitle: String? = null,
     content: @Composable FlowRowScope.() -> Unit,
 ) {
-    GlassCard(
+    HorizonGlassCard(
         modifier = Modifier.fillMaxWidth(),
     ) {
         Row(
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
         ) {
             if (icon != null) {
                 Surface(
                     shape = CircleShape,
-                    color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.6f),
-                    modifier = Modifier.size(32.dp)
+                    color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.65f),
+                    modifier = Modifier.size(34.dp)
                 ) {
                     Box(contentAlignment = Alignment.Center) {
                         Icon(
                             imageVector = icon,
                             contentDescription = null,
                             tint = MaterialTheme.colorScheme.primary,
-                            modifier = Modifier.size(16.dp),
+                            modifier = Modifier.size(18.dp),
                         )
                     }
                 }
@@ -240,7 +239,7 @@ fun ConfigChipSection(
             }
         }
 
-        Spacer(Modifier.height(12.dp))
+        Spacer(Modifier.height(14.dp))
 
         FlowRow(
             horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -251,17 +250,17 @@ fun ConfigChipSection(
 }
 
 /**
- * Fila de switch de configuración rediseñada con estética 2026.
+ * Fila de switch de comportamiento Horizon 2026.
  */
 @Composable
-fun ModernToggleRow(
+fun HorizonToggleRow(
     title: String,
     subtitle: String? = null,
     icon: ImageVector? = null,
     checked: Boolean,
     onToggle: (Boolean) -> Unit,
 ) {
-    GlassCard(
+    HorizonGlassCard(
         modifier = Modifier.fillMaxWidth(),
         onClick = { onToggle(!checked) },
     ) {
@@ -321,11 +320,11 @@ fun ModernToggleRow(
 }
 
 /**
- * Tarjeta receptora de Bitrate de vídeo con selector preset y entrada personalizada.
+ * Tarjeta receptora de Bitrate con desplegable preset y campo personalizado.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun ModernBitrateCard(
+fun HorizonBitrateCard(
     config: RecordingConfig,
     onConfigChange: (RecordingConfig.() -> RecordingConfig) -> Unit,
 ) {
@@ -343,10 +342,10 @@ fun ModernBitrateCard(
         else -> "Automático"
     }
 
-    GlassCard(modifier = Modifier.fillMaxWidth()) {
+    HorizonGlassCard(modifier = Modifier.fillMaxWidth()) {
         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Text(
-                text = "Bitrate de Video",
+                text = "Tasa de Bits (Bitrate de Video)",
                 style = MaterialTheme.typography.titleSmall,
                 color = MaterialTheme.colorScheme.primary,
                 fontWeight = FontWeight.Bold,
@@ -360,7 +359,7 @@ fun ModernBitrateCard(
                     value = displayLabel,
                     onValueChange = {},
                     readOnly = true,
-                    label = { Text("Tasa de bits (Bitrate)") },
+                    label = { Text("Ajuste de Bitrate") },
                     trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = expanded) },
                     modifier = Modifier
                         .menuAnchor(ExposedDropdownMenuAnchorType.PrimaryNotEditable)
@@ -423,18 +422,18 @@ fun ModernBitrateCard(
 }
 
 /**
- * Acordeón colapsable avanzado para modo de bitrate e I-Frame interval.
+ * Acordeón avanzado colapsable para BitrateMode e I-Frame.
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-fun ModernAdvancedVideoSection(
+fun HorizonAdvancedCodecSection(
     config: RecordingConfig,
     codecCaps: VideoCodecCapabilities,
     onConfigChange: (RecordingConfig.() -> RecordingConfig) -> Unit,
 ) {
     var isExpanded by rememberSaveable { mutableStateOf(false) }
 
-    GlassCard(modifier = Modifier.fillMaxWidth()) {
+    HorizonGlassCard(modifier = Modifier.fillMaxWidth()) {
         Column {
             Row(
                 modifier = Modifier
@@ -450,26 +449,26 @@ fun ModernAdvancedVideoSection(
                     Surface(
                         shape = CircleShape,
                         color = MaterialTheme.colorScheme.primaryContainer,
-                        modifier = Modifier.size(32.dp)
+                        modifier = Modifier.size(34.dp)
                     ) {
                         Box(contentAlignment = Alignment.Center) {
                             Icon(
                                 imageVector = Icons.Default.Tune,
                                 contentDescription = null,
                                 tint = MaterialTheme.colorScheme.onPrimaryContainer,
-                                modifier = Modifier.size(16.dp),
+                                modifier = Modifier.size(18.dp),
                             )
                         }
                     }
                     Column {
                         Text(
-                            text = "Ajustes Avanzados de Códec",
+                            text = "Ajustes Avanzados de Encoder",
                             style = MaterialTheme.typography.titleSmall,
                             fontWeight = FontWeight.Bold,
                             color = MaterialTheme.colorScheme.onSurface,
                         )
                         Text(
-                            text = "Modo de bitrate (CBR/VBR/CQ), Intervalo de I-Frame",
+                            text = "Modo Bitrate (CBR, VBR, CQ) & Frecuencia I-Frame",
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
@@ -495,7 +494,7 @@ fun ModernAdvancedVideoSection(
                     HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
 
                     Text(
-                        text = "Modo de bitrate",
+                        text = "Modo de Bitrate",
                         style = MaterialTheme.typography.labelMedium,
                         color = MaterialTheme.colorScheme.primary,
                         fontWeight = FontWeight.Bold,
@@ -508,7 +507,7 @@ fun ModernAdvancedVideoSection(
                         BitrateMode.entries.forEach { mode ->
                             val level = if (modeMap.isEmpty()) SupportLevel.SUPPORTED
                             else (modeMap[mode] ?: SupportLevel.UNSUPPORTED)
-                            ModernSelectChip(
+                            HorizonSelectChip(
                                 label = mode.label,
                                 selected = config.bitrateMode == mode,
                                 supportLevel = level
@@ -531,7 +530,7 @@ fun ModernAdvancedVideoSection(
                         verticalArrangement = Arrangement.spacedBy(8.dp),
                     ) {
                         IFRAME_OPTIONS.forEach { sec ->
-                            ModernSelectChip("${sec}s", config.iframeInterval == sec) {
+                            HorizonSelectChip("${sec}s", config.iframeInterval == sec) {
                                 onConfigChange { copy(iframeInterval = sec) }
                             }
                         }

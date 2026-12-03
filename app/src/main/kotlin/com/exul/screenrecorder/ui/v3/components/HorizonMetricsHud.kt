@@ -1,4 +1,4 @@
-package com.exul.screenrecorder.ui.v2.components
+package com.exul.screenrecorder.ui.v3.components
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -23,59 +23,60 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.exul.screenrecorder.recording.RecorderMetrics
-import com.exul.screenrecorder.ui.v2.theme.CyberPalette
+import com.exul.screenrecorder.ui.v3.theme.HorizonPalette
 
 /**
- * Panel de Telemetría y Métricas en vivo "HUD 2026".
+ * Panel Cyberpunk Telemetría y Métricas en Vivo "Horizon Telemetry HUD 2026".
  */
 @Composable
-fun LiveMetricsHud(
+fun HorizonMetricsHud(
     metrics: RecorderMetrics,
     modifier: Modifier = Modifier,
 ) {
-    AmbientHighlightCard(
+    HorizonAmbientCard(
         modifier = modifier.fillMaxWidth(),
-        accentColor = CyberPalette.ElectricCyan,
+        accentColor = HorizonPalette.QuantumCyan,
     ) {
-        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Row(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 Surface(
                     shape = CircleShape,
-                    color = CyberPalette.DarkCyanContainer,
-                    modifier = Modifier.size(28.dp)
+                    color = HorizonPalette.DarkCyanContainer,
+                    modifier = Modifier.size(30.dp)
                 ) {
                     Icon(
                         imageVector = Icons.Outlined.Analytics,
                         contentDescription = null,
-                        tint = CyberPalette.ElectricCyan,
+                        tint = HorizonPalette.QuantumCyan,
                         modifier = Modifier.padding(6.dp)
                     )
                 }
                 Text(
-                    text = "TELEMETRÍA DE RENDIMIENTO EN VIVO",
-                    style = MaterialTheme.typography.labelMedium,
+                    text = "TELEMETRÍA STUDIO EN VIVO",
+                    style = MaterialTheme.typography.labelLarge,
                     fontWeight = FontWeight.Bold,
                     fontFamily = FontFamily.Monospace,
-                    color = CyberPalette.ElectricCyan,
+                    color = HorizonPalette.QuantumCyan,
                 )
             }
 
-            HorizontalDivider(color = CyberPalette.ElectricCyan.copy(alpha = 0.2f))
+            HorizontalDivider(color = HorizonPalette.QuantumCyan.copy(alpha = 0.25f))
 
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
             ) {
-                HudItem("Encoder HW", metrics.encoderName.ifBlank { "Auto Codec" }, Icons.Outlined.DeveloperBoard)
-                HudItem("FPS / Caídas", "${metrics.captureFps} fps  •  ${metrics.droppedFrames} drop", Icons.Outlined.Speed)
+                TelemetryCell("Encoder HW", metrics.encoderName.ifBlank { "Auto Hardware" }, Icons.Outlined.DeveloperBoard)
+                TelemetryCell("FPS / Caídas", "${metrics.captureFps} fps  •  ${metrics.droppedFrames} drop", Icons.Outlined.Speed)
             }
 
             Spacer(Modifier.height(2.dp))
@@ -84,25 +85,25 @@ fun LiveMetricsHud(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
             ) {
-                HudItem("Bitrate / Disco", "${metrics.actualBitrateKbps} kbps  •  ${metrics.diskWriteKbPerSec} KB/s", Icons.Outlined.Storage)
+                TelemetryCell("Bitrate / Escritura", "${metrics.actualBitrateKbps} kbps  •  ${metrics.diskWriteKbPerSec} KB/s", Icons.Outlined.Storage)
                 val (thermalLabel, thermalColor) = when (metrics.thermalStatus) {
-                    0 -> "Normal" to CyberPalette.EmeraldGreen
-                    1 -> "Moderado" to CyberPalette.AmberSpark
-                    2 -> "Elevado" to CyberPalette.NeonRed
-                    else -> "Crítico (${metrics.thermalStatus})" to CyberPalette.NeonRed
+                    0 -> "Normal" to HorizonPalette.EmeraldPulse
+                    1 -> "Moderado" to HorizonPalette.SolarAmber
+                    2 -> "Elevado" to HorizonPalette.PlasmaRed
+                    else -> "Crítico (${metrics.thermalStatus})" to HorizonPalette.PlasmaRed
                 }
-                HudItem("Térmico", thermalLabel, Icons.Outlined.Thermostat, valueColor = thermalColor)
+                TelemetryCell("Estado Térmico", thermalLabel, Icons.Outlined.Thermostat, valueColor = thermalColor)
             }
         }
     }
 }
 
 @Composable
-private fun HudItem(
+private fun TelemetryCell(
     label: String,
     value: String,
     icon: ImageVector,
-    valueColor: androidx.compose.ui.graphics.Color = MaterialTheme.colorScheme.onSurface,
+    valueColor: Color = MaterialTheme.colorScheme.onSurface,
 ) {
     Row(
         verticalAlignment = Alignment.CenterVertically,
@@ -111,7 +112,7 @@ private fun HudItem(
         Icon(
             imageVector = icon,
             contentDescription = null,
-            modifier = Modifier.size(16.dp),
+            modifier = Modifier.size(18.dp),
             tint = MaterialTheme.colorScheme.onSurfaceVariant
         )
         Column {
