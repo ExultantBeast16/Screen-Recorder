@@ -3,11 +3,14 @@ package com.exul.screenrecorder.ui.v3.screens
 import android.net.Uri
 import android.provider.Settings
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
+import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -43,24 +46,31 @@ import androidx.compose.material.icons.filled.Tune
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ElevatedButton
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
+import androidx.compose.material3.SwipeToDismissBox
+import androidx.compose.material3.SwipeToDismissBoxValue
 import androidx.compose.material3.Text
+import androidx.compose.material3.rememberSwipeToDismissBoxState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shadow
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -71,6 +81,7 @@ import com.exul.screenrecorder.data.RecordingItem
 import com.exul.screenrecorder.data.VIDEO_BITRATE_OPTIONS
 import com.exul.screenrecorder.recording.ScreenRecorder
 import com.exul.screenrecorder.ui.v3.components.HorizonAnimatedBackground
+import com.exul.screenrecorder.ui.v3.components.HorizonEmptyState
 import com.exul.screenrecorder.ui.v3.components.HorizonGlassCard
 import com.exul.screenrecorder.ui.v3.components.HorizonMetricsHud
 import com.exul.screenrecorder.ui.v3.components.HorizonStudioGauge
@@ -82,8 +93,9 @@ import java.util.Locale
 
 /**
  * Pantalla Principal "Horizon Studio 2026".
- * Adaptable a teléfonos (compacto) y tablets/plegables (expandido en 2 columnas).
+ * Adaptable a teléfonos y tablets/plegables, con microinteracciones táctiles, haptics y swipe gestures.
  */
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun HorizonStudioScreen(
     config: RecordingConfig,
@@ -101,6 +113,7 @@ fun HorizonStudioScreen(
     modifier: Modifier = Modifier,
 ) {
     val context = LocalContext.current
+    val haptic = LocalHapticFeedback.current
     val hasOverlay = remember(countdown) { Settings.canDrawOverlays(context) }
     val currentState = recordingState()
 
@@ -125,9 +138,11 @@ fun HorizonStudioScreen(
                         .padding(horizontal = 24.dp, vertical = 16.dp),
                     horizontalArrangement = Arrangement.spacedBy(24.dp),
                 ) {
-                    // Columna Izquierda: Banners, Medidor Orbital y Cockpit
+                    // Columna Izquierda
                     LazyColumn(
-                        modifier = Modifier.weight(1f),
+                        modifier = Modifier
+                            .weight(1f)
+                            .animateContentSize(),
                         verticalArrangement = Arrangement.spacedBy(20.dp),
                         horizontalAlignment = Alignment.CenterHorizontally,
                     ) {
@@ -166,9 +181,18 @@ fun HorizonStudioScreen(
                                 recordingState = currentState,
                                 countdown = countdown,
                                 enabled = !isSaving,
-                                onStartRecording = onStartRecording,
-                                onStopRecording = onStopRecording,
-                                onCancelCountdown = onCancelCountdown,
+                                onStartRecording = {
+                                    haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                                    onStartRecording()
+                                },
+                                onStopRecording = {
+                                    haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                                    onStopRecording()
+                                },
+                                onCancelCountdown = {
+                                    haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                                    onCancelCountdown()
+                                },
                             )
                         }
 
@@ -179,7 +203,10 @@ fun HorizonStudioScreen(
                                     verticalAlignment = Alignment.CenterVertically
                                 ) {
                                     ElevatedButton(
-                                        onClick = if (isPaused) onResumeRecording else onPauseRecording,
+                                        onClick = {
+                                            haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                                            if (isPaused) onResumeRecording() else onPauseRecording()
+                                        },
                                         shape = CircleShape,
                                         colors = ButtonDefaults.elevatedButtonColors(
                                             containerColor = if (isPaused) HorizonPalette.DarkAmberContainer else MaterialTheme.colorScheme.secondaryContainer,
@@ -197,7 +224,10 @@ fun HorizonStudioScreen(
                                     }
 
                                     FilledTonalButton(
-                                        onClick = onStopRecording,
+                                        onClick = {
+                                            haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                                            onStopRecording()
+                                        },
                                         shape = CircleShape,
                                         colors = ButtonDefaults.filledTonalButtonColors(
                                             containerColor = MaterialTheme.colorScheme.errorContainer,
@@ -223,9 +253,11 @@ fun HorizonStudioScreen(
                         }
                     }
 
-                    // Columna Derecha: HUD Telemetría y Galería de Grabaciones
+                    // Columna Derecha
                     LazyColumn(
-                        modifier = Modifier.weight(1f),
+                        modifier = Modifier
+                            .weight(1f)
+                            .animateContentSize(),
                         verticalArrangement = Arrangement.spacedBy(20.dp),
                     ) {
                         if (config.showMetricsPanel && currentState is ScreenRecorder.State.Recording) {
@@ -234,44 +266,53 @@ fun HorizonStudioScreen(
                             }
                         }
 
-                        if (!isActive && recentRecordings.isNotEmpty()) {
-                            item {
-                                Row(
-                                    modifier = Modifier.fillMaxWidth(),
-                                    verticalAlignment = Alignment.CenterVertically,
-                                    horizontalArrangement = Arrangement.SpaceBetween,
-                                ) {
+                        if (!isActive) {
+                            if (recentRecordings.isNotEmpty()) {
+                                item {
                                     Row(
+                                        modifier = Modifier.fillMaxWidth(),
                                         verticalAlignment = Alignment.CenterVertically,
-                                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                                        horizontalArrangement = Arrangement.SpaceBetween,
                                     ) {
-                                        Icon(
-                                            Icons.Default.Folder,
-                                            contentDescription = null,
-                                            tint = MaterialTheme.colorScheme.primary,
-                                            modifier = Modifier.size(22.dp)
-                                        )
+                                        Row(
+                                            verticalAlignment = Alignment.CenterVertically,
+                                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                                        ) {
+                                            Icon(
+                                                Icons.Default.Folder,
+                                                contentDescription = null,
+                                                tint = MaterialTheme.colorScheme.primary,
+                                                modifier = Modifier.size(22.dp)
+                                            )
+                                            Text(
+                                                text = "Grabaciones Recientes",
+                                                style = MaterialTheme.typography.titleMedium,
+                                                fontWeight = FontWeight.Bold,
+                                                color = MaterialTheme.colorScheme.onSurface
+                                            )
+                                        }
                                         Text(
-                                            text = "Grabaciones Recientes",
-                                            style = MaterialTheme.typography.titleMedium,
-                                            fontWeight = FontWeight.Bold,
-                                            color = MaterialTheme.colorScheme.onSurface
+                                            text = "${recentRecordings.size} archivos",
+                                            style = MaterialTheme.typography.labelMedium,
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant
                                         )
                                     }
-                                    Text(
-                                        text = "${recentRecordings.size} archivos",
-                                        style = MaterialTheme.typography.labelMedium,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                                }
+
+                                items(recentRecordings, key = { it.id }) { item ->
+                                    SwipeableRecordingItem(
+                                        item = item,
+                                        onOpen = { onOpenRecording(item) },
+                                        onShare = { onShareRecording(item) }
                                     )
                                 }
-                            }
-
-                            items(recentRecordings, key = { it.id }) { item ->
-                                HorizonRecordingCard(
-                                    item = item,
-                                    onOpen = { onOpenRecording(item) },
-                                    onShare = { onShareRecording(item) }
-                                )
+                            } else {
+                                item {
+                                    HorizonEmptyState(onStartAction = {
+                                        haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                                        onStartRecording()
+                                    })
+                                }
                             }
                         }
                     }
@@ -279,7 +320,9 @@ fun HorizonStudioScreen(
             } else {
                 // Layout Estándar Teléfono
                 LazyColumn(
-                    modifier = Modifier.fillMaxSize(),
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .animateContentSize(),
                     contentPadding = PaddingValues(horizontal = 20.dp, vertical = 16.dp),
                     verticalArrangement = Arrangement.spacedBy(20.dp),
                     horizontalAlignment = Alignment.CenterHorizontally,
@@ -319,9 +362,18 @@ fun HorizonStudioScreen(
                             recordingState = currentState,
                             countdown = countdown,
                             enabled = !isSaving,
-                            onStartRecording = onStartRecording,
-                            onStopRecording = onStopRecording,
-                            onCancelCountdown = onCancelCountdown,
+                            onStartRecording = {
+                                haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                                onStartRecording()
+                            },
+                            onStopRecording = {
+                                haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                                onStopRecording()
+                            },
+                            onCancelCountdown = {
+                                haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                                onCancelCountdown()
+                            },
                         )
                     }
 
@@ -332,7 +384,10 @@ fun HorizonStudioScreen(
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
                                 ElevatedButton(
-                                    onClick = if (isPaused) onResumeRecording else onPauseRecording,
+                                    onClick = {
+                                        haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                                        if (isPaused) onResumeRecording() else onPauseRecording()
+                                    },
                                     shape = CircleShape,
                                     colors = ButtonDefaults.elevatedButtonColors(
                                         containerColor = if (isPaused) HorizonPalette.DarkAmberContainer else MaterialTheme.colorScheme.secondaryContainer,
@@ -350,7 +405,10 @@ fun HorizonStudioScreen(
                                 }
 
                                 FilledTonalButton(
-                                    onClick = onStopRecording,
+                                    onClick = {
+                                        haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                                        onStopRecording()
+                                    },
                                     shape = CircleShape,
                                     colors = ButtonDefaults.filledTonalButtonColors(
                                         containerColor = MaterialTheme.colorScheme.errorContainer,
@@ -381,44 +439,53 @@ fun HorizonStudioScreen(
                         }
                     }
 
-                    if (!isActive && recentRecordings.isNotEmpty()) {
-                        item {
-                            Row(
-                                modifier = Modifier.fillMaxWidth(),
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.SpaceBetween,
-                            ) {
+                    if (!isActive) {
+                        if (recentRecordings.isNotEmpty()) {
+                            item {
                                 Row(
+                                    modifier = Modifier.fillMaxWidth(),
                                     verticalAlignment = Alignment.CenterVertically,
-                                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                                    horizontalArrangement = Arrangement.SpaceBetween,
                                 ) {
-                                    Icon(
-                                        Icons.Default.Folder,
-                                        contentDescription = null,
-                                        tint = MaterialTheme.colorScheme.primary,
-                                        modifier = Modifier.size(22.dp)
-                                    )
+                                    Row(
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                                    ) {
+                                        Icon(
+                                            Icons.Default.Folder,
+                                            contentDescription = null,
+                                            tint = MaterialTheme.colorScheme.primary,
+                                            modifier = Modifier.size(22.dp)
+                                        )
+                                        Text(
+                                            text = "Grabaciones Recientes",
+                                            style = MaterialTheme.typography.titleMedium,
+                                            fontWeight = FontWeight.Bold,
+                                            color = MaterialTheme.colorScheme.onSurface
+                                        )
+                                    }
                                     Text(
-                                        text = "Grabaciones Recientes",
-                                        style = MaterialTheme.typography.titleMedium,
-                                        fontWeight = FontWeight.Bold,
-                                        color = MaterialTheme.colorScheme.onSurface
+                                        text = "${recentRecordings.size} archivos",
+                                        style = MaterialTheme.typography.labelMedium,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant
                                     )
                                 }
-                                Text(
-                                    text = "${recentRecordings.size} archivos",
-                                    style = MaterialTheme.typography.labelMedium,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                            }
+
+                            items(recentRecordings, key = { it.id }) { item ->
+                                SwipeableRecordingItem(
+                                    item = item,
+                                    onOpen = { onOpenRecording(item) },
+                                    onShare = { onShareRecording(item) }
                                 )
                             }
-                        }
-
-                        items(recentRecordings, key = { it.id }) { item ->
-                            HorizonRecordingCard(
-                                item = item,
-                                onOpen = { onOpenRecording(item) },
-                                onShare = { onShareRecording(item) }
-                            )
+                        } else {
+                            item {
+                                HorizonEmptyState(onStartAction = {
+                                    haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                                    onStartRecording()
+                                })
+                            }
                         }
                     }
 
@@ -463,7 +530,10 @@ fun HorizonStudioScreen(
                             )
                             Spacer(Modifier.height(28.dp))
                             FilledTonalButton(
-                                onClick = onCancelCountdown,
+                                onClick = {
+                                    haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                                    onCancelCountdown()
+                                },
                                 shape = CircleShape,
                                 colors = ButtonDefaults.filledTonalButtonColors(
                                     containerColor = MaterialTheme.colorScheme.errorContainer,
@@ -480,6 +550,62 @@ fun HorizonStudioScreen(
             }
         }
     }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun SwipeableRecordingItem(
+    item: RecordingItem,
+    onOpen: () -> Unit,
+    onShare: () -> Unit,
+) {
+    val haptic = LocalHapticFeedback.current
+    val dismissState = rememberSwipeToDismissBoxState(
+        confirmValueChange = { value ->
+            if (value == SwipeToDismissBoxValue.StartToEnd) {
+                haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                onOpen()
+                false
+            } else if (value == SwipeToDismissBoxValue.EndToStart) {
+                haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                onShare()
+                false
+            } else false
+        }
+    )
+
+    SwipeToDismissBox(
+        state = dismissState,
+        backgroundContent = {
+            val direction = dismissState.dismissDirection
+            val color = when (direction) {
+                SwipeToDismissBoxValue.StartToEnd -> MaterialTheme.colorScheme.primaryContainer
+                SwipeToDismissBoxValue.EndToStart -> HorizonPalette.DarkCyanContainer
+                else -> Color.Transparent
+            }
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .clip(MaterialTheme.shapes.medium)
+                    .background(color)
+                    .padding(horizontal = 20.dp),
+                contentAlignment = if (direction == SwipeToDismissBoxValue.StartToEnd) Alignment.CenterStart else Alignment.CenterEnd
+            ) {
+                if (direction == SwipeToDismissBoxValue.StartToEnd) {
+                    Icon(Icons.Default.PlayArrow, contentDescription = "Reproducir", tint = MaterialTheme.colorScheme.onPrimaryContainer)
+                } else if (direction == SwipeToDismissBoxValue.EndToStart) {
+                    Icon(Icons.Default.Share, contentDescription = "Compartir", tint = HorizonPalette.OnCyanContainer)
+                }
+            }
+        },
+        content = {
+            HorizonRecordingCard(
+                item = item,
+                onOpen = onOpen,
+                onShare = onShare
+            )
+        }
+    )
 }
 
 @Composable
