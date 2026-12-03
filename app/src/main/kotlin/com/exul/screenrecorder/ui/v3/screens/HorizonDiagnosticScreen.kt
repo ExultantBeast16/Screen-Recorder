@@ -534,3 +534,25 @@ private fun formatFps1080(fps: String) = try {
     if (clean.size == 2) "%.0f - %.0f fps".format(clean[0].trim().toDouble(), clean[1].trim().toDouble())
     else fps
 } catch (_: Exception) { fps }
+
+@androidx.compose.ui.tooling.preview.Preview(name = "Horizon Diagnostic Screen Dark", showBackground = true)
+@Composable
+private fun HorizonDiagnosticScreenDarkPreview() {
+    com.exul.screenrecorder.ui.v3.theme.HorizonTheme(themeMode = com.exul.screenrecorder.data.ThemeMode.DARK) {
+        HorizonDiagnosticScreen(
+            lastReport = "C2.qcom.avc.encoder seleccionado",
+            onRefresh = {}
+        )
+    }
+}
+
+@androidx.compose.ui.tooling.preview.Preview(name = "Horizon Diagnostic Screen Light", showBackground = true)
+@Composable
+private fun HorizonDiagnosticScreenLightPreview() {
+    com.exul.screenrecorder.ui.v3.theme.HorizonTheme(themeMode = com.exul.screenrecorder.data.ThemeMode.LIGHT) {
+        HorizonDiagnosticScreen(
+            lastReport = "C2.qcom.avc.encoder seleccionado",
+            onRefresh = {}
+        )
+    }
+}

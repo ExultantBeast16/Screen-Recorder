@@ -540,3 +540,25 @@ fun HorizonAdvancedCodecSection(
         }
     }
 }
+
+@androidx.compose.ui.tooling.preview.Preview(name = "Horizon Controls Dark", showBackground = true)
+@Composable
+private fun HorizonControlsDarkPreview() {
+    com.exul.screenrecorder.ui.v3.theme.HorizonTheme(themeMode = com.exul.screenrecorder.data.ThemeMode.DARK) {
+        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            HorizonSelectChip(label = "H.264 (AVC)", selected = true, onClick = {})
+            HorizonToggleRow(title = "Detener al apagar pantalla", checked = true, onToggle = {})
+        }
+    }
+}
+
+@androidx.compose.ui.tooling.preview.Preview(name = "Horizon Controls Light", showBackground = true)
+@Composable
+private fun HorizonControlsLightPreview() {
+    com.exul.screenrecorder.ui.v3.theme.HorizonTheme(themeMode = com.exul.screenrecorder.data.ThemeMode.LIGHT) {
+        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            HorizonSelectChip(label = "H.265 (HEVC)", selected = false, onClick = {})
+            HorizonToggleRow(title = "Detener por batería baja", checked = false, onToggle = {})
+        }
+    }
+}

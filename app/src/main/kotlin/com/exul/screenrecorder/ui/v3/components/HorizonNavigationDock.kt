@@ -16,9 +16,12 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.exul.screenrecorder.Screen
+import com.exul.screenrecorder.data.ThemeMode
 import com.exul.screenrecorder.ui.v3.theme.HorizonPalette
+import com.exul.screenrecorder.ui.v3.theme.HorizonTheme
 
 sealed class HorizonDockDestination(val screen: Screen, val label: String, val icon: ImageVector) {
     object Studio : HorizonDockDestination(Screen.MAIN, "Studio", Icons.Default.RadioButtonChecked)
@@ -71,5 +74,29 @@ fun HorizonNavigationDock(
                 )
             )
         }
+    }
+}
+
+@Preview(name = "Horizon Dock Dark", showBackground = true)
+@Composable
+private fun HorizonNavigationDockDarkPreview() {
+    HorizonTheme(themeMode = ThemeMode.DARK) {
+        HorizonNavigationDock(
+            currentScreen = Screen.MAIN,
+            isRecording = false,
+            onNavigateTo = {}
+        )
+    }
+}
+
+@Preview(name = "Horizon Dock Light", showBackground = true)
+@Composable
+private fun HorizonNavigationDockLightPreview() {
+    HorizonTheme(themeMode = ThemeMode.LIGHT) {
+        HorizonNavigationDock(
+            currentScreen = Screen.SETTINGS,
+            isRecording = false,
+            onNavigateTo = {}
+        )
     }
 }

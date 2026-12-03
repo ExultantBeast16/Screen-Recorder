@@ -623,3 +623,45 @@ private fun formatSize(bytes: Long) = when {
 
 private fun formatDate(ms: Long): String =
     SimpleDateFormat("dd MMM, HH:mm", Locale.getDefault()).format(Date(ms))
+
+@androidx.compose.ui.tooling.preview.Preview(name = "Horizon Studio Screen Dark", showBackground = true)
+@Composable
+private fun HorizonStudioScreenDarkPreview() {
+    com.exul.screenrecorder.ui.v3.theme.HorizonTheme(themeMode = com.exul.screenrecorder.data.ThemeMode.DARK) {
+        HorizonStudioScreen(
+            config = RecordingConfig(),
+            recordingState = { ScreenRecorder.State.Idle },
+            countdown = 0,
+            recentRecordings = emptyList(),
+            onStartRecording = {},
+            onStopRecording = {},
+            onPauseRecording = {},
+            onResumeRecording = {},
+            onCancelCountdown = {},
+            onOpenRecording = {},
+            onShareRecording = {},
+            onOpenSettings = {}
+        )
+    }
+}
+
+@androidx.compose.ui.tooling.preview.Preview(name = "Horizon Studio Screen Light", showBackground = true)
+@Composable
+private fun HorizonStudioScreenLightPreview() {
+    com.exul.screenrecorder.ui.v3.theme.HorizonTheme(themeMode = com.exul.screenrecorder.data.ThemeMode.LIGHT) {
+        HorizonStudioScreen(
+            config = RecordingConfig(),
+            recordingState = { ScreenRecorder.State.Idle },
+            countdown = 0,
+            recentRecordings = emptyList(),
+            onStartRecording = {},
+            onStopRecording = {},
+            onPauseRecording = {},
+            onResumeRecording = {},
+            onCancelCountdown = {},
+            onOpenRecording = {},
+            onShareRecording = {},
+            onOpenSettings = {}
+        )
+    }
+}

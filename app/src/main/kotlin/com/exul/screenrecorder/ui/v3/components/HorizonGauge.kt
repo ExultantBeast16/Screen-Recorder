@@ -41,10 +41,14 @@ import androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.exul.screenrecorder.data.ThemeMode
 import com.exul.screenrecorder.recording.ScreenRecorder
 import com.exul.screenrecorder.ui.v3.theme.HorizonPalette
+import com.exul.screenrecorder.ui.v3.theme.HorizonTheme
+import com.exul.screenrecorder.ui.v3.theme.LocalHorizonPerformance
 
 /**
  * Medidor Orbital de Grabación "Horizon Gauge 2026".
@@ -54,22 +58,25 @@ import com.exul.screenrecorder.ui.v3.theme.HorizonPalette
 fun HorizonStudioGauge(
     recordingState: ScreenRecorder.State,
     countdown: Int,
+    modifier: Modifier = Modifier,
     enabled: Boolean = true,
     onStartRecording: () -> Unit,
     onStopRecording: () -> Unit,
     onCancelCountdown: () -> Unit,
-    modifier: Modifier = Modifier,
 ) {
+    val perf = LocalHorizonPerformance.current
+    val disableHeavy = perf.disableHeavyEffects
+
     val isRecording = recordingState is ScreenRecorder.State.Recording
     val isPaused = (recordingState as? ScreenRecorder.State.Recording)?.paused == true
     val isSaving = recordingState is ScreenRecorder.State.Saving
     val isCountdown = countdown > 0
 
-    // Animación de halo neón orbital
+    // Animación de halo neón orbital (omitida automáticamente en modo de bajo rendimiento / ahorro de batería)
     val transition = rememberInfiniteTransition(label = "horizon_gauge_pulse")
     val auraScale by transition.animateFloat(
         initialValue = 1f,
-        targetValue = if (isRecording && !isPaused) 1.28f else 1f,
+        targetValue = if (isRecording && !isPaused && !disableHeavy) 1.28f else 1f,
         animationSpec = infiniteRepeatable(
             animation = tween(1300, easing = FastOutSlowInEasing),
             repeatMode = RepeatMode.Reverse
@@ -78,7 +85,7 @@ fun HorizonStudioGauge(
     )
     val auraAlpha by transition.animateFloat(
         initialValue = 0.55f,
-        targetValue = if (isRecording && !isPaused) 0.08f else 0.55f,
+        targetValue = if (isRecording && !isPaused && !disableHeavy) 0.08f else 0.55f,
         animationSpec = infiniteRepeatable(
             animation = tween(1300, easing = FastOutSlowInEasing),
             repeatMode = RepeatMode.Reverse
@@ -179,7 +186,7 @@ fun HorizonStudioGauge(
             modifier = Modifier.size(170.dp)
         ) {
             // Anillo Exterior Pulsante
-            if (isRecording && !isPaused) {
+            if (isRecording && !isPaused && !disableHeavy) {
                 Box(
                     modifier = Modifier
                         .fillMaxSize()
@@ -220,8 +227,8 @@ fun HorizonStudioGauge(
                     isCountdown -> MaterialTheme.colorScheme.secondaryContainer
                     else -> MaterialTheme.colorScheme.primary
                 },
-                tonalElevation = 12.dp,
-                shadowElevation = 18.dp,
+                tonalElevation = if (disableHeavy) 4.dp else 12.dp,
+                shadowElevation = if (disableHeavy) 2.dp else 18.dp,
             ) {
                 Box(
                     contentAlignment = Alignment.Center,
@@ -241,9 +248,9 @@ fun HorizonStudioGauge(
                                 else -> Icons.Default.RadioButtonChecked
                             },
                             contentDescription = when {
-                                isCountdown -> "Cancelar"
-                                isRecording -> "Detener"
-                                else -> "Grabar"
+                                isCountdown -> "Cancelar cuenta atrás"
+                                isRecording -> "Detener grabación de pantalla"
+                                else -> "Iniciar grabación de pantalla"
                             },
                             modifier = Modifier.size(56.dp),
                             tint = when {
@@ -271,4 +278,37 @@ private fun formatBytes(bytes: Long) = when {
     bytes < 1_024 -> "$bytes B"
     bytes < 1_024 * 1_024 -> "%.1f KB".format(bytes / 1024f)
     else -> "%.1f MB".format(bytes / (1024f * 1024f))
+}
+
+@Preview(name = "Horizon Studio Gauge Dark", showBackground = true)
+@Composable
+private fun HorizonStudioGaugeDarkPreview() {
+    HorizonTheme(themeMode = ThemeMode.DARK) {
+        HorizonStudioGauge(
+            recordingState = ScreenRecorder.State.Idle,
+            countdown = 0,
+            onStartRecording = {},
+            onStopRecording = {},
+            onCancelCountdown = {}
+        )
+    }
+}
+
+@Preview(name = "Horizon Studio Gauge Light", showBackground = true)
+@Composable
+private fun HorizonStudioGaugeLightPreview() {
+    HorizonTheme(themeMode = ThemeMode.LIGHT) {
+        HorizonStudioGauge(
+            recordingState = ScreenRecorder.State.Recording(
+                elapsedMs = 125000L,
+                sizeBytes = 45000000L,
+                bitrateKbps = 16000,
+                paused = false,
+            ),
+            countdown = 0,
+            onStartRecording = {},
+            onStopRecording = {},
+            onCancelCountdown = {}
+        )
+    }
 }

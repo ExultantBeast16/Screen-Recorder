@@ -27,9 +27,12 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import com.exul.screenrecorder.data.ThemeMode
 import com.exul.screenrecorder.recording.RecorderMetrics
 import com.exul.screenrecorder.ui.v3.theme.HorizonPalette
+import com.exul.screenrecorder.ui.v3.theme.HorizonTheme
 
 /**
  * Panel Cyberpunk Telemetría y Métricas en Vivo "Horizon Telemetry HUD 2026".
@@ -129,5 +132,39 @@ private fun TelemetryCell(
                 color = valueColor,
             )
         }
+    }
+}
+
+@Preview(name = "Horizon Metrics HUD Dark", showBackground = true)
+@Composable
+private fun HorizonMetricsHudDarkPreview() {
+    HorizonTheme(themeMode = ThemeMode.DARK) {
+        HorizonMetricsHud(
+            metrics = RecorderMetrics(
+                captureFps = 60,
+                droppedFrames = 0,
+                actualBitrateKbps = 16000,
+                thermalStatus = 0,
+                diskWriteKbPerSec = 2400,
+                encoderName = "c2.qcom.avc.encoder"
+            )
+        )
+    }
+}
+
+@Preview(name = "Horizon Metrics HUD Light", showBackground = true)
+@Composable
+private fun HorizonMetricsHudLightPreview() {
+    HorizonTheme(themeMode = ThemeMode.LIGHT) {
+        HorizonMetricsHud(
+            metrics = RecorderMetrics(
+                captureFps = 58,
+                droppedFrames = 2,
+                actualBitrateKbps = 12000,
+                thermalStatus = 1,
+                diskWriteKbPerSec = 1800,
+                encoderName = "c2.android.avc.encoder"
+            )
+        )
     }
 }
