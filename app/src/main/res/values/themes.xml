@@ -1,9 +1,16 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Theme.Material.Light.NoActionBar es el correcto para apps Compose sin AppCompat -->
+    <!-- Tema Base Material Light para la App -->
     <style name="Theme.ScreenRecorder" parent="android:Theme.Material.Light.NoActionBar" />
 
-    <!-- Activity invisible para pedir MediaProjection desde Quick Settings -->
+    <!-- Tema Splash Screen Android 10+ -->
+    <style name="Theme.App.Starting" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">#06080C</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_launcher_foreground</item>
+        <item name="postSplashScreenTheme">@style/Theme.ScreenRecorder</item>
+    </style>
+
+    <!-- Activity transparente para pedir MediaProjection desde Quick Settings -->
     <style name="Theme.ScreenRecorder.Transparent" parent="android:Theme.Material.Light.NoActionBar">
         <item name="android:windowIsTranslucent">true</item>
         <item name="android:windowBackground">@android:color/transparent</item>
