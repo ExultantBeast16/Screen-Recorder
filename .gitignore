@@ -23,6 +23,8 @@ local.properties
 *.jks
 *.keystore
 *.pepk
+keystore
+release/
 
 # OS temporary files
 .DS_Store
